@@ -8,7 +8,7 @@ TazaAI is a phone-first, Bangla-first AI assistant for Bangladeshi bakeries, swe
 | Category | 2.3 Daily Goods (FMCG) and Retail |
 | Primary SDG target | **12.3**: halve per capita food waste at retail and consumer levels (indicator 12.3.1(b), Food Waste Index) |
 | Secondary SDG target | 8.3: growth of micro, small and medium enterprises |
-| Live mockup | _add the Vercel link here_ |
+| Live mockup | https://sheshbela.vercel.app |
 
 > **Round 1 status.** This repository holds only a **static frontend mockup and documentation**, as rulebook sections 3.2 and 5.3 require. It has **no backend, database, API or AI/ML code**. Every number on screen is hand-written sample data in [`src/lib/data.ts`](src/lib/data.ts). The models described below will be written and committed during the 11–20 December 2026 build window.
 
@@ -35,20 +35,24 @@ Every suggestion comes with a short reason in Bangla. The owner can accept or ig
 
 ## What is in this mockup
 
-| Route | Screen | Rulebook / plan reference |
-|---|---|---|
-| `/` | Overview for judges: problem, solution loop, architecture, market, business model, SDG, roadmap | Round 1 rubric 3.4 |
-| `/demo/` | **Screen 1: Today's plan**. Quantity per item vs usual, likely-demand range, one-line reason, accept/ignore | Plan module |
-| `/demo/risk/` | **Screen 2: Risk list**. Green / yellow / red by leftover risk, with 3 PM, 5 PM and 7 PM snapshots | Price module |
-| `/demo/item/black-forest/` | **Screen 3: Item detail**. Recommendation, Bangla explanation, what-if discount slider and start time, hourly sales chart with forecast band, risk factors | Price module |
-| `/demo/sales/` | Quick sales entry (+1 / +5 / +10) and closing leftover count, for shops without a POS | Data entry |
-| `/demo/rescue/` | **Screen 4a: Rescue**. Deal / donate / keep per item, Bangla "Shesh Bela Deal" post preview, partner pickup list | Rescue module |
-| `/demo/impact/` | **Screen 4b: Impact dashboard**. kg saved, taka recovered, daily waste chart, savings by module, forecast accuracy, SDG 12.3 | Impact / SDG |
+A guided demo of one day at a (fictional) Dhaka bakery, in 7 steps. Each screen ends with a **Next step** button, and the choices made on one screen carry into the next.
 
-- **Bangla and English.** Use the toggle in the header. A link ending in `?lang=bn` (for example `/demo/?lang=bn`) opens in Bangla.
-- **Phone-first.** On a desktop the app is shown inside a phone frame, with a side panel explaining each screen.
-- **Interactions are frontend-only.** The what-if slider looks up a pre-computed sample table. Accept/ignore, tap entry and deal routing only change on-screen state. Nothing is saved or sent anywhere.
-- "Mitali Bakery & Sweets", "Mirpur Community Kitchen" and all of their numbers are fictional.
+| # | Route | Screen | Module |
+|---|---|---|---|
+| | `/` | Overview for judges: problem, solution loop, architecture, market, business model, SDG, roadmap | All |
+| 1 | `/demo/setup/` | Shop setup: shop type, items with price / cost / shelf life, how sales are recorded, language | Onboarding |
+| 2 | `/demo/` | **Today's plan (7 AM)**: quantity per item vs usual, likely-demand range, one-line reason, accept / ignore | Plan |
+| 3 | `/demo/sales/` | Quick sales entry (+1 / +5 / +10) and closing leftover count, for shops without a POS | Data |
+| 4 | `/demo/risk/` | **Risk list (3 PM)**: green / yellow / red by leftover risk; accept discount suggestions in place; 3 PM, 5 PM, 7 PM views | Price |
+| 5 | `/demo/item/<id>/` | **Item detail**: recommendation with a Bangla reason, what-if discount slider and start time, price-floor guardrail, risk factors, hourly sales vs forecast. Every item has a page | Price |
+| 6 | `/demo/rescue/` | **Shesh Bela rescue (8 PM)**: deal / donate / keep per item, Bangla deal post to copy, food-partner pickup | Rescue |
+| 7 | `/demo/impact/` | **Impact**: today's decisions added up (kg and Tk), plus the weekly SDG 12.3 dashboard | Impact |
+| ★ | `/demo/chain/` | Chain manager view: 4 outlets, waste cut per outlet, manager insight, tomorrow's central production plan | Chain tier |
+
+- **Bangla and English.** Use the toggle in the header, or open a link ending in `?lang=bn` (for example `/demo/setup/?lang=bn`).
+- **Phone-first.** On a desktop the app sits in a phone frame, with a side panel that explains each screen and the AI behind it.
+- **Frontend only.** The what-if slider looks up a pre-written sample table. Accepting, tapping and routing change in-memory state in the browser tab only. Nothing is saved or sent anywhere, and a reload resets the demo.
+- "Mitali Bakery & Sweets", its outlets, "Mirpur Community Kitchen" and all numbers are fictional sample data.
 
 ## Run it locally
 
@@ -64,11 +68,13 @@ The build uses Next.js static export (`output: "export"` in [`next.config.ts`](n
 
 ## Deploy (Vercel)
 
-1. Push this repository to GitHub (it must be public).
-2. On [vercel.com](https://vercel.com), choose **Add New → Project**, import the repository and keep the defaults (framework: Next.js).
-3. Deploy, then open the link in a private browser window to check it is public.
+1. Push this repository to GitHub and make sure it is **public**.
+2. Sign in at [vercel.com](https://vercel.com) with GitHub.
+3. **Add New → Project**, pick this repository, and keep the defaults (Framework: Next.js, no environment variables).
+4. Click **Deploy** and wait about a minute.
+5. Open the `*.vercel.app` link in a private browser window to confirm it is public, then paste it into the table at the top of this README.
 
-Any static host also works: upload the `out/` folder after `npm run build`.
+Every later push to `main` redeploys automatically. Any static host also works: upload the `out/` folder after `npm run build`.
 
 ## Project structure
 
@@ -77,20 +83,28 @@ src/
   app/
     page.tsx                  overview / landing page
     demo/                     the phone app mockup
-      page.tsx                Screen 1: today's plan
-      risk/page.tsx           Screen 2: risk list
-      item/[id]/              Screen 3: item detail and what-if
-      sales/page.tsx          quick sales entry
-      rescue/page.tsx         Screen 4a: Shesh Bela rescue
-      impact/page.tsx         Screen 4b: impact dashboard
-  components/                 shared UI, charts, demo shell, landing
+      setup/                  1 shop setup
+      page.tsx                2 today's plan
+      sales/                  3 quick sales entry
+      risk/                   4 risk list
+      item/[id]/              5 item detail and what-if (one static page per item)
+      rescue/                 6 Shesh Bela rescue
+      impact/                 7 impact dashboard
+      chain/                  ★ chain manager view
+  components/                 demo shell, shared demo state, charts, landing page, UI pieces
   lib/
-    data.ts                   all hard-coded sample data
+    data.ts                   ALL hard-coded sample data
+    guides.ts                 the guided steps and their explanations
     i18n.ts                   Bangla/English text, Bangla digits, Tk and time formatting
     lang.tsx                  language toggle (browser localStorage only)
+docs/
+  architecture.md             planned system, data, models, evaluation
+  build-plan.md               10-day build plan, roles, commit rules
 ```
 
 ## Planned architecture (build phase, 11–20 Dec 2026, not in this repo yet)
+
+Full design: [docs/architecture.md](docs/architecture.md). Day-by-day plan: [docs/build-plan.md](docs/build-plan.md).
 
 ```
 Shop sales (POS CSV / tap entry)  ┐

@@ -1,9 +1,9 @@
+import { items } from "@/lib/data";
 import { ItemDetail } from "./ItemDetail";
 
-// Static export: list every item page at build time. Only one item has a
-// detail view in the Round 1 mockup.
+// Static export: every item page is generated at build time.
 export function generateStaticParams() {
-  return [{ id: "black-forest" }];
+  return items.map((i) => ({ id: i.id }));
 }
 
 export const dynamicParams = false;

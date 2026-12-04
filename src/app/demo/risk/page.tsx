@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useDemo } from "@/components/DemoState";
 import { Card, SectionTitle, StatusBadge, statusBar } from "@/components/ui";
-import { itemById, snapshots } from "@/lib/data";
-import { clock, num, pct } from "@/lib/i18n";
+import { details, itemById, offLabel, snapshots } from "@/lib/data";
+import { clock, num, pct, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
-
-// Only the black forest pastry has a detail page in this mockup.
-const DETAIL_ID = "black-forest";
 
 export default function RiskPage() {
   const { lang, t } = useLang();
+  const demo = useDemo();
   const [idx, setIdx] = useState(0);
   const snap = snapshots[idx];
   const counts = {
@@ -19,6 +18,7 @@ export default function RiskPage() {
     yellow: snap.rows.filter((r) => r.status === "yellow").length,
     green: snap.rows.filter((r) => r.status === "green" || r.status === "soldout").length,
   };
+  const pending = snapshots[0].rows.filter((r) => r.action === "suggest" && !demo.price[r.id]).length;
 
   return (
     <div>
@@ -49,82 +49,117 @@ export default function RiskPage() {
 
       <div className="mb-4 grid grid-cols-3 gap-2 text-center text-xs">
         <div className="rounded-xl bg-crit-bg p-2 text-crit-text">
-          <p className="text-xl font-bold">{num(counts.red, lang)}</p>▲ {t({ en: "High risk", bn: "বেশি ঝুঁকি" })}
+          <p className="text-xl font-bold">{num(counts.red, lang)}</p>▲ {t(ui.status.red)}
         </div>
         <div className="rounded-xl bg-warn-bg p-2 text-warn-text">
-          <p className="text-xl font-bold">{num(counts.yellow, lang)}</p>● {t({ en: "Watch", bn: "নজর রাখুন" })}
+          <p className="text-xl font-bold">{num(counts.yellow, lang)}</p>● {t(ui.status.yellow)}
         </div>
         <div className="rounded-xl bg-good-bg p-2 text-good-text">
-          <p className="text-xl font-bold">{num(counts.green, lang)}</p>✓ {t({ en: "On track", bn: "ঠিক আছে" })}
+          <p className="text-xl font-bold">{num(counts.green, lang)}</p>✓ {t(ui.status.green)}
         </div>
       </div>
+
+      {idx === 0 && pending > 0 && (
+        <p className="mb-3 rounded-xl bg-ink px-3 py-2 text-sm text-white">
+          🔔{" "}
+          {t({
+            en: `${pending} discount suggestions waiting. Accept here, or tap an item to see why.`,
+            bn: `${num(pending, "bn")}টি ছাড়ের পরামর্শ অপেক্ষায়। এখানেই গ্রহণ করুন, বা কারণ দেখতে আইটেমে চাপুন।`,
+          })}
+        </p>
+      )}
+      {idx === 2 && (
+        <p className="mb-3 text-xs text-muted">
+          {t({
+            en: "This 7 PM view assumes the suggested discounts went live.",
+            bn: "সন্ধ্যা ৭টার এই চিত্রে ধরা হয়েছে প্রস্তাবিত ছাড়গুলো চালু হয়েছে।",
+          })}
+        </p>
+      )}
 
       <ul className="space-y-2.5">
         {snap.rows.map((row) => {
           const item = itemById[row.id];
-          const hasDetail = row.id === DETAIL_ID && idx === 0;
-          const body = (
-            <Card className={`relative overflow-hidden ${hasDetail ? "ring-2 ring-crit/40" : ""}`}>
-              <span className={`absolute inset-y-0 left-0 w-1.5 ${statusBar[row.status]}`} aria-hidden />
-              <div className="flex items-start justify-between gap-2 pl-2">
-                <div className="min-w-0">
-                  <p className="font-semibold">{t(item.name)}</p>
-                  <p className="text-xs text-muted">
-                    {row.status === "soldout"
-                      ? t({ en: "Sold out at 6:40 PM", bn: "সন্ধ্যা ৬:৪০-এ শেষ" })
-                      : t({
-                          en: `${row.left} left of ${item.planQty} · ${item.shelfLife.en.toLowerCase()}`,
-                          bn: `${num(item.planQty, "bn")}টির মধ্যে ${num(row.left, "bn")}টি বাকি · ${item.shelfLife.bn}`,
-                        })}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <StatusBadge status={row.status} />
-                  {row.status !== "soldout" && (
-                    <p className="mt-1 text-lg font-bold leading-none">{pct(row.leftoverRisk, lang)}</p>
-                  )}
-                </div>
-              </div>
-              {(row.suggestion || row.running) && (
-                <p className="mt-2 pl-2 text-sm">
-                  {row.running ? (
-                    <span className="font-medium text-brand-700">
-                      ▶ {t({ en: "Running:", bn: "চলছে:" })} {t(row.running)}
-                    </span>
-                  ) : (
-                    <span className="font-medium">
-                      💡 {t({ en: "Suggest:", bn: "পরামর্শ:" })} {t(row.suggestion!)}
-                    </span>
-                  )}
-                </p>
-              )}
-              {hasDetail && (
-                <p className="mt-2 pl-2 text-xs font-semibold text-crit-text">
-                  {t({ en: "Tap to see why and try a discount →", bn: "কেন, আর ছাড় দিয়ে দেখতে চাপুন →" })}
-                </p>
-              )}
-            </Card>
-          );
+          const d = details[row.id];
+          const choice = demo.price[row.id];
+          const action = choice && choice.decision === "accepted" ? choice : d?.recommended;
           return (
             <li key={row.id}>
-              {hasDetail ? (
-                <Link href={`/demo/item/${DETAIL_ID}/`} className="block transition hover:-translate-y-0.5">
-                  {body}
+              <Card className="relative overflow-hidden p-0!">
+                <span className={`absolute inset-y-0 left-0 w-1.5 ${statusBar[row.status]}`} aria-hidden />
+                <Link
+                  href={`/demo/item/${row.id}/`}
+                  className="flex items-start justify-between gap-2 py-3 pl-5 pr-3 hover:bg-cream/60"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {t(item.name)} <span className="text-xs font-normal text-muted">›</span>
+                    </p>
+                    <p className="text-xs text-muted">
+                      {row.status === "soldout"
+                        ? t({ en: "Sold out at 6:40 PM", bn: "সন্ধ্যা ৬:৪০-এ শেষ" })
+                        : t({
+                            en: `${row.left} left of ${item.planQty} · ${item.shelfLife.en.toLowerCase()}`,
+                            bn: `${num(item.planQty, "bn")}টির মধ্যে ${num(row.left, "bn")}টি বাকি · ${item.shelfLife.bn}`,
+                          })}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <StatusBadge status={row.status} />
+                    {row.status !== "soldout" && (
+                      <p className="mt-1 text-lg font-bold leading-none">{pct(row.leftoverRisk, lang)}</p>
+                    )}
+                  </div>
                 </Link>
-              ) : (
-                body
-              )}
+
+                {row.action && action && (
+                  <div className="flex items-center justify-between gap-2 border-t border-hairline py-2 pl-5 pr-3 text-sm">
+                    {row.action === "running" ? (
+                      <span className="font-medium text-brand-700">
+                        ▶ {t({ en: "Running:", bn: "চলছে:" })} {t(offLabel(action))}
+                      </span>
+                    ) : choice ? (
+                      <>
+                        <span className={`font-medium ${choice.decision === "accepted" ? "text-good-text" : "text-muted"}`}>
+                          {choice.decision === "accepted"
+                            ? `✓ ${t(offLabel(choice))}`
+                            : `✕ ${t(ui.ignored)}`}
+                        </span>
+                        <button type="button" onClick={() => demo.setPrice(row.id, null)} className="text-xs text-muted underline">
+                          {t({ en: "undo", bn: "ফেরত" })}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-medium">💡 {t(offLabel(d.recommended))}</span>
+                        <span className="flex shrink-0 gap-1">
+                          <button
+                            type="button"
+                            onClick={() => demo.setPrice(row.id, { decision: "accepted", ...d.recommended })}
+                            className="rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+                          >
+                            {t(ui.accept)}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => demo.setPrice(row.id, { decision: "ignored", ...d.recommended })}
+                            className="rounded-lg border border-hairline px-2.5 py-1 text-xs"
+                          >
+                            {t(ui.ignore)}
+                          </button>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+                {row.note && (
+                  <p className="border-t border-hairline py-2 pl-5 pr-3 text-sm font-medium">🌙 {t(row.note)}</p>
+                )}
+              </Card>
             </li>
           );
         })}
       </ul>
-
-      <p className="mt-4 text-center text-[11px] text-muted">
-        {t({
-          en: "In this mockup, the black forest pastry (3 PM) opens the full item view.",
-          bn: "এই মকআপে ব্ল্যাক ফরেস্ট পেস্ট্রি (বিকাল ৩টা) চাপলে পূর্ণ বিবরণ খোলে।",
-        })}
-      </p>
     </div>
   );
 }

@@ -1,30 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { type Route, useDemo } from "@/components/DemoState";
 import { Card, SectionTitle, TimeChip } from "@/components/ui";
 import { foodPartner, itemById, rescue } from "@/lib/data";
 import { clock, digits, kg, money, num, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
-type Route = "deal" | "donate" | "keep";
-
-const defaultRoute: Record<string, Route> = {
-  roshogolla: "deal",
-  kalojam: "deal",
-  bread: "deal",
-  "black-forest": "deal",
-  "cream-roll": "deal",
-  "veg-roll": "donate",
-  "chicken-patty": "donate",
-};
-
 const bnNum = (n: number) => digits(n.toLocaleString("en-IN"), "bn");
 
 export default function RescuePage() {
   const { lang, t } = useLang();
-  const [route, setRoute] = useState<Record<string, Route>>(defaultRoute);
+  const demo = useDemo();
+  const route = demo.route;
   const [copied, setCopied] = useState(false);
-  const [pickup, setPickup] = useState(false);
+  const pickup = demo.pickupRequested;
 
   const deal = rescue.filter((r) => route[r.id] === "deal");
   const donate = rescue.filter((r) => route[r.id] === "donate");
@@ -59,10 +49,12 @@ export default function RescuePage() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(postBn);
+      demo.set("dealPosted", true);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       /* clipboard blocked: user can still select the text */
+      demo.set("dealPosted", true);
     }
   };
 
@@ -103,7 +95,7 @@ export default function RescuePage() {
                       key={k}
                       type="button"
                       aria-pressed={route[r.id] === k}
-                      onClick={() => setRoute((p) => ({ ...p, [r.id]: k }))}
+                      onClick={() => demo.setRoute(r.id, k)}
                       className={`rounded-md px-2 py-1 ${
                         route[r.id] === k
                           ? k === "deal"
@@ -208,7 +200,7 @@ export default function RescuePage() {
             </ul>
             <button
               type="button"
-              onClick={() => setPickup((p) => !p)}
+              onClick={() => demo.set("pickupRequested", !pickup)}
               className={`mt-3 w-full rounded-lg py-2 text-sm font-semibold ${
                 pickup ? "bg-good-bg text-good-text" : "bg-brand-600 text-white hover:bg-brand-700"
               }`}

@@ -42,3 +42,5 @@ next-env.d.ts
 
 # planning documents (kept local, not published in the public repo)
 /*.pdf
+
+.vercel

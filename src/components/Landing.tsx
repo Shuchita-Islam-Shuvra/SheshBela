@@ -151,7 +151,7 @@ export function Landing() {
           </nav>
           <div className="flex items-center gap-3">
             <LangToggle />
-            <Link href="/demo/" className="hidden rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:inline-block">
+            <Link href="/demo/setup/" className="hidden rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:inline-block">
               {t(ui.openDemo)}
             </Link>
           </div>
@@ -179,12 +179,12 @@ export function Landing() {
               })}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/demo/" className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">
-                {t(ui.openDemo)} →
+              <Link href="/demo/setup/" className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">
+                {t({ en: "Start the guided demo", bn: "গাইডেড ডেমো শুরু করুন" })} →
               </Link>
-              <a href="#how" className="rounded-full border border-ink/15 bg-white px-6 py-3 font-semibold hover:bg-white/70">
-                {t({ en: "How it works", bn: "কীভাবে কাজ করে" })}
-              </a>
+              <Link href="/demo/setup/?lang=bn" lang="bn" className="rounded-full border border-ink/15 bg-white px-6 py-3 font-semibold hover:bg-white/70">
+                বাংলায় দেখুন
+              </Link>
             </div>
           </div>
 
@@ -400,6 +400,11 @@ export function Landing() {
               <h3 className="font-bold">{t(s.title)}</h3>
               <p className="mt-2 text-sm text-ink/75">{t(s.why)}</p>
               <p className="mt-3 inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{t(s.role)}</p>
+              {s.title.en.startsWith("Bakery & sweet") && (
+                <Link href="/demo/chain/" className="mt-3 block text-sm font-semibold text-brand-700 hover:underline">
+                  {t({ en: "See the chain manager view →", bn: "চেইন ম্যানেজার ভিউ দেখুন →" })}
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -578,11 +583,11 @@ export function Landing() {
           <h2 className="text-3xl font-bold">{t({ en: "Walk through a day at Mitali Bakery", bn: "মিতালী বেকারির একটি দিন ঘুরে দেখুন" })}</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
             {t({
-              en: "Morning plan → afternoon risk list → discount what-if → evening rescue → weekly impact. Works on any phone.",
-              bn: "সকালের পরিকল্পনা → বিকালের ঝুঁকি → ছাড়ের যদি-তাহলে → সন্ধ্যার উদ্ধার → সাপ্তাহিক ফলাফল। যেকোনো ফোনে চলে।",
+              en: "7 short steps, about 3 minutes: setup → morning plan → sales → afternoon risk → discount what-if → evening rescue → impact. Works on any phone.",
+              bn: "৭টি ছোট ধাপ, প্রায় ৩ মিনিট: সেটআপ → সকালের পরিকল্পনা → বিক্রি → বিকালের ঝুঁকি → ছাড়ের যদি-তাহলে → সন্ধ্যার উদ্ধার → ফলাফল। যেকোনো ফোনে চলে।",
             })}
           </p>
-          <Link href="/demo/" className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-semibold text-brand-700 hover:bg-cream">
+          <Link href="/demo/setup/" className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-semibold text-brand-700 hover:bg-cream">
             {t(ui.openDemo)} →
           </Link>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { factors, hourly, moduleBreakdown, week } from "@/lib/data";
+import { type Detail, moduleBreakdown, week } from "@/lib/data";
+import type { Text } from "@/lib/i18n";
 import { clock, kg, num } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
@@ -21,7 +22,7 @@ const C = {
 /* Hourly sales: today vs normal Thursday, with forecast band            */
 /* ------------------------------------------------------------------ */
 
-export function HourlyChart() {
+export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> }) {
   const { lang, t } = useLang();
   const [hover, setHover] = useState<number | null>(null);
 
@@ -190,7 +191,7 @@ export function HourlyChart() {
 /* "Why" factors: diverging bars (raises risk / lowers risk)            */
 /* ------------------------------------------------------------------ */
 
-export function FactorBars() {
+export function FactorBars({ factors }: { factors: { label: Text; points: number }[] }) {
   const { lang, t } = useLang();
   const max = Math.max(...factors.map((f) => Math.abs(f.points)));
   return (

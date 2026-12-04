@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useDemo } from "@/components/DemoState";
 import { Card, SectionTitle, TimeChip } from "@/components/ui";
 import { items } from "@/lib/data";
 import { clock, money, num, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
-type Decision = "accepted" | "ignored";
-
 export default function PlanPage() {
   const { lang, t } = useLang();
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const demo = useDemo();
+  const decisions = demo.plan;
 
   const usualTotal = items.reduce((s, i) => s + i.usualQty, 0);
   const planTotal = items.reduce((s, i) => s + i.planQty, 0);
@@ -22,8 +21,7 @@ export default function PlanPage() {
   const changed = items.filter((i) => i.planQty !== i.usualQty).length;
   const decided = Object.keys(decisions).length;
 
-  const decide = (id: string, d: Decision) =>
-    setDecisions((prev) => ({ ...prev, [id]: d }));
+  const decide = demo.setPlan;
 
   return (
     <div>
@@ -68,9 +66,7 @@ export default function PlanPage() {
         </p>
         <button
           type="button"
-          onClick={() =>
-            setDecisions(Object.fromEntries(items.map((i) => [i.id, "accepted" as const])))
-          }
+          onClick={() => items.forEach((i) => decisions[i.id] || decide(i.id, "accepted"))}
           className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
         >
           {t({ en: "Accept all", bn: "সব গ্রহণ করুন" })}
@@ -154,13 +150,7 @@ export default function PlanPage() {
                       <button
                         type="button"
                         className="ml-2 text-xs underline"
-                        onClick={() =>
-                          setDecisions((prev) => {
-                            const next = { ...prev };
-                            delete next[item.id];
-                            return next;
-                          })
-                        }
+                        onClick={() => decide(item.id, null)}
                       >
                         {t({ en: "undo", bn: "ফেরত" })}
                       </button>

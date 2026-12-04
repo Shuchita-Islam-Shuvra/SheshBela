@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description:
     "TazaAI helps Bangladeshi bakeries, sweet shops and supermarket fresh sections cut perishable food waste (SDG 12.3). Round 1 static mockup for Aethermind 2026.",
   applicationName: "TazaAI",
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

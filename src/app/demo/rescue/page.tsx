@@ -84,7 +84,7 @@ export default function RescuePage() {
             return (
               <li key={r.id} className="flex items-center justify-between gap-2 px-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{t(it.name)}</p>
+                  <p className="text-sm font-semibold leading-snug">{t(it.name)}</p>
                   <p className="text-xs text-muted">
                     {num(r.left, lang)} {t(it.unit)} · {t({ en: "deal", bn: "ডিল" })} {money(r.dealPrice, lang)}
                   </p>

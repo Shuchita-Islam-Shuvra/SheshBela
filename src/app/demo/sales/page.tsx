@@ -71,7 +71,7 @@ export default function SalesPage() {
                 <Card className="p-3!">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{t(item.name)}</p>
+                      <p className="font-semibold leading-snug">{t(item.name)}</p>
                       <p className="text-xs text-muted">
                         {t({
                           en: `${sold[item.id]} of ${item.planQty} sold`,
@@ -136,7 +136,7 @@ export default function SalesPage() {
               <li key={item.id}>
                 <Card className="flex items-center justify-between gap-2 p-3!">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{t(item.name)}</p>
+                    <p className="font-semibold leading-snug">{t(item.name)}</p>
                     <p className="text-xs text-muted">{t(item.shelfLife)}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">

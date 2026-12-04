@@ -37,11 +37,11 @@ export function ItemDetail({ id }: { id: string }) {
           <StatusBadge status={row.status} />
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-cream p-2">
+          <div className="rounded-xl bg-cream px-0.5 py-2 [&>span]:whitespace-nowrap [&>span]:px-1.5 [&>span]:text-[11px]">
             <p className="text-lg font-bold">{num(item.planQty, lang)}</p>
             <p className="text-[11px] text-muted">{t({ en: "made today", bn: "আজ বানানো" })}</p>
           </div>
-          <div className="rounded-xl bg-cream p-2">
+          <div className="rounded-xl bg-cream px-0.5 py-2 [&>span]:whitespace-nowrap [&>span]:px-1.5 [&>span]:text-[11px]">
             <p className="text-lg font-bold">{num(row.left, lang)}</p>
             <p className="text-[11px] text-muted">{t({ en: "still left", bn: "এখনও বাকি" })}</p>
           </div>
@@ -64,7 +64,7 @@ export function ItemDetail({ id }: { id: string }) {
           {snapshots.map((s) => {
             const r = s.rows.find((x) => x.id === id)!;
             return (
-              <li key={s.hour} className="rounded-xl bg-cream p-2">
+              <li key={s.hour} className="rounded-xl bg-cream px-0.5 py-2 [&>span]:whitespace-nowrap [&>span]:px-1.5 [&>span]:text-[11px]">
                 <p className="text-muted">{clock(s.hour, lang)}</p>
                 <p className="my-1 text-base font-bold">{r.status === "soldout" ? "—" : pct(r.leftoverRisk, lang)}</p>
                 <StatusBadge status={r.status} />

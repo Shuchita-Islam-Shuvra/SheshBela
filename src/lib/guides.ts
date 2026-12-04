@@ -27,7 +27,7 @@ export const guides: Record<StepKey | "chain", Guide> = {
       en: "Cost and margin feed the newsvendor quantity; shelf life sets the survival model's deadline. Until the shop has its own history, the models start from patterns learned on FreshRetailNet-50K.",
       bn: "খরচ ও লাভ থেকে নিউজভেন্ডর পরিমাণ হিসাব হয়; মেয়াদ থেকে সারভাইভাল মডেলের সময়সীমা। দোকানের নিজের ইতিহাস না হওয়া পর্যন্ত মডেল FreshRetailNet-50K থেকে শেখা প্যাটার্ন দিয়ে শুরু করে।",
     },
-    next: { en: "Next morning: today's plan", bn: "পরদিন সকাল: আজকের পরিকল্পনা" },
+    next: { en: "Tomorrow morning's plan", bn: "পরদিন সকালের পরিকল্পনা" },
   },
   plan: {
     step: { en: "Morning · 7 AM", bn: "সকাল · ৭টা" },

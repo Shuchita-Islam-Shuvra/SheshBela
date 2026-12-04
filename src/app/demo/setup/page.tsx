@@ -41,13 +41,13 @@ export default function SetupPage() {
       />
 
       {/* stepper */}
-      <ol className="mb-4 grid grid-cols-3 gap-2 text-center text-[11px]">
+      <ol className="mb-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-tight">
         {stepTitles.map((s, i) => (
           <li key={s.en}>
             <button
               type="button"
               onClick={() => setStep(Math.min(i, step))}
-              className={`w-full rounded-lg py-1.5 font-semibold ${
+              className={`h-full w-full rounded-lg px-1 py-1.5 font-semibold ${
                 i === step ? "bg-brand-600 text-white" : i < step ? "bg-brand-100 text-brand-700" : "bg-white text-muted"
               }`}
             >

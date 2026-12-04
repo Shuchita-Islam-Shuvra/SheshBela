@@ -10,10 +10,10 @@ const bengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "TazaAI · Plan the bake. Price the leftovers. Rescue the rest.",
+  title: "SheshBela · Plan the bake. Price the leftovers. Rescue the rest.",
   description:
-    "TazaAI helps Bangladeshi bakeries, sweet shops and supermarket fresh sections cut perishable food waste (SDG 12.3). Round 1 static mockup for Aethermind 2026.",
-  applicationName: "TazaAI",
+    "SheshBela helps Bangladeshi bakeries, sweet shops and supermarket fresh sections cut perishable food waste (SDG 12.3). Round 1 static mockup for Aethermind 2026.",
+  applicationName: "SheshBela",
   manifest: "/manifest.webmanifest",
 };
 

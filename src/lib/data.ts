@@ -579,9 +579,9 @@ export const week = {
     { en: "Thu", bn: "বৃহঃ" },
     { en: "Fri", bn: "শুক্র" },
   ] as Text[],
-  /** Food left unsold (kg) in a usual week before TazaAI. */
+  /** Food left unsold (kg) in a usual week before SheshBela. */
   wasteBefore: [8.1, 7.4, 7.0, 7.8, 8.6, 7.9, 6.6],
-  /** Food left unsold (kg) in the sample week with TazaAI. */
+  /** Food left unsold (kg) in the sample week with SheshBela. */
   wasteWith: [5.7, 5.2, 5.0, 5.4, 6.0, 5.5, 4.6],
   /** Taka recovered per day (sold instead of thrown away, plus less over-production). */
   recovered: [520, 430, 460, 480, 610, 510, 350],
@@ -612,7 +612,7 @@ export const outlets: {
   id: string;
   name: Text;
   wasteBefore: number; // kg per week, usual
-  wasteWith: number; // kg per week, with TazaAI
+  wasteWith: number; // kg per week, with SheshBela
   recovered: number; // Tk this week
   atRisk: number; // red items right now (3 PM)
   accepted: number; // % of suggestions accepted

@@ -5,7 +5,7 @@ import { type Lang, type Text, tx } from "./i18n";
 
 // The chosen language lives in localStorage so it survives page changes.
 // This is browser-only UI state: nothing is sent anywhere.
-const KEY = "tazaai-lang";
+const KEY = "sheshbela-lang";
 const listeners = new Set<() => void>();
 
 function read(): Lang {

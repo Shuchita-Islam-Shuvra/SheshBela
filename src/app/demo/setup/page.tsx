@@ -36,7 +36,7 @@ export default function SetupPage() {
   return (
     <div>
       <SectionTitle
-        title={t({ en: "Welcome to TazaAI", bn: "তাজাAI-তে স্বাগতম" })}
+        title={t({ en: "Welcome to SheshBela", bn: "শেষবেলা-তে স্বাগতম" })}
         sub={t({ en: "Set up in about 2 minutes. Free for up to 15 items.", bn: "প্রায় ২ মিনিটে সেটআপ। ১৫টি আইটেম পর্যন্ত ফ্রি।" })}
       />
 
@@ -126,7 +126,7 @@ export default function SetupPage() {
           </button>
           <p className="mt-2 text-[11px] text-muted">
             {t({
-              en: "Why cost matters: if an item is cheap to make and sells at a high margin, TazaAI suggests making a little more; if not, a little less.",
+              en: "Why cost matters: if an item is cheap to make and sells at a high margin, SheshBela suggests making a little more; if not, a little less.",
               bn: "খরচ কেন লাগে: কম খরচে বেশি লাভের আইটেম একটু বেশি বানাতে বলে, আর উল্টোটা হলে একটু কম।",
             })}
           </p>

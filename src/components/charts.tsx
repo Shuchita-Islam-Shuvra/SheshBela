@@ -243,7 +243,7 @@ export function FactorBars({ factors }: { factors: { label: Text; points: number
 }
 
 /* ------------------------------------------------------------------ */
-/* Weekly waste: grouped bars, before vs with TazaAI                    */
+/* Weekly waste: grouped bars, before vs with SheshBela                    */
 /* ------------------------------------------------------------------ */
 
 export function WeeklyWasteChart() {
@@ -278,7 +278,7 @@ export function WeeklyWasteChart() {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: C.s1 }} />
-          {t({ en: "With TazaAI", bn: "তাজাAI সহ" })}
+          {t({ en: "With SheshBela", bn: "শেষবেলা সহ" })}
         </span>
       </div>
       <div className="relative">
@@ -326,7 +326,7 @@ export function WeeklyWasteChart() {
               {t({ en: "Before", bn: "আগে" })}: <b>{kg(week.wasteBefore[hover], lang)}</b>
             </p>
             <p>
-              {t({ en: "With TazaAI", bn: "তাজাAI সহ" })}: <b>{kg(week.wasteWith[hover], lang)}</b>
+              {t({ en: "With SheshBela", bn: "শেষবেলা সহ" })}: <b>{kg(week.wasteWith[hover], lang)}</b>
             </p>
             <p className="text-muted">
               {t({ en: "Saved", bn: "বাঁচল" })}: {kg(week.wasteBefore[hover] - week.wasteWith[hover], lang)}
@@ -341,7 +341,7 @@ export function WeeklyWasteChart() {
             <tr>
               <th className="py-1 font-medium">{t({ en: "Day", bn: "দিন" })}</th>
               <th className="font-medium">{t({ en: "Before", bn: "আগে" })}</th>
-              <th className="font-medium">{t({ en: "With TazaAI", bn: "তাজাAI সহ" })}</th>
+              <th className="font-medium">{t({ en: "With SheshBela", bn: "শেষবেলা সহ" })}</th>
             </tr>
           </thead>
           <tbody>

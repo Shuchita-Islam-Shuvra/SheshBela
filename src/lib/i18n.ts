@@ -49,7 +49,7 @@ export function clock(hour: number, lang: Lang): string {
 
 /** UI strings used across the app. */
 export const ui = {
-  brand: { en: "TazaAI", bn: "তাজাAI" },
+  brand: { en: "SheshBela", bn: "শেষবেলা" },
   tagline: {
     en: "Plan the bake. Price the leftovers. Rescue the rest.",
     bn: "হিসাব করে বানান। সময়মতো দাম কমান। বাকিটা বাঁচান।",

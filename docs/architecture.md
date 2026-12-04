@@ -1,4 +1,4 @@
-# TazaAI system architecture (planned)
+# SheshBela system architecture (planned)
 
 > Status: **design document**. Nothing on this page is implemented in the repository yet. Under the Aethermind 2026 rulebook (sections 3.2 and 5.3), backend, database, API and AI code may only be written from **11 December 2026, 12:00 PM**. Until then the repository holds only the static frontend mockup and documentation.
 
@@ -46,7 +46,7 @@ The README states which results come from which data.
 
 - Forecast: WAPE and pinball (quantile) loss against a "same as last week" baseline.
 - Survival model: concordance index (C-index) and Brier score; LightGBM hazard vs Weibull AFT.
-- Business backtest on held-out days: waste and revenue for (a) no discount, (b) flat "50% off in the last hours", (c) TazaAI.
+- Business backtest on held-out days: waste and revenue for (a) no discount, (b) flat "50% off in the last hours", (c) SheshBela.
 - Ablation: forecast with and without censored-demand correction.
 - Pilot: the same metrics on the partner shop's data, reported honestly even if small.
 

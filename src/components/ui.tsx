@@ -11,7 +11,7 @@ export function Logo({ className = "" }: { className?: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon.svg" alt="" width={28} height={28} className="rounded-md" />
       <span>
-        Taza<span className="text-crust">AI</span>
+        Shesh<span className="text-crust">Bela</span>
       </span>
     </span>
   );

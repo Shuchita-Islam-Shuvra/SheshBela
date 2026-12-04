@@ -198,8 +198,8 @@ function PriceSuggestion({ id, item, detail }: { id: string; item: Item; detail:
           <p className="mt-4 rounded-xl bg-crit-bg p-3 text-sm text-crit-text">
             ▲{" "}
             {t({
-              en: `Not allowed: ${money(dealPrice, "en")} is below this item's price floor of ${money(detail.priceFloor, "en")}. TazaAI never suggests selling below cost.`,
-              bn: `অনুমতি নেই: ${money(dealPrice, "bn")} এই আইটেমের সর্বনিম্ন দাম ${money(detail.priceFloor, "bn")}-এর নিচে। তাজাAI কখনও খরচের নিচে বিক্রির পরামর্শ দেয় না।`,
+              en: `Not allowed: ${money(dealPrice, "en")} is below this item's price floor of ${money(detail.priceFloor, "en")}. SheshBela never suggests selling below cost.`,
+              bn: `অনুমতি নেই: ${money(dealPrice, "bn")} এই আইটেমের সর্বনিম্ন দাম ${money(detail.priceFloor, "bn")}-এর নিচে। শেষবেলা কখনও খরচের নিচে বিক্রির পরামর্শ দেয় না।`,
             })}
           </p>
         ) : (
@@ -281,8 +281,8 @@ function NoAction({ item, id }: { item: Item; id: string }) {
       </p>
       <p className="mt-1 text-sm">
         {t({
-          en: "This item is selling close to normal. TazaAI keeps watching and will alert you if the risk rises.",
-          bn: "এই আইটেম প্রায় স্বাভাবিকভাবে বিক্রি হচ্ছে। তাজাAI নজর রাখবে আর ঝুঁকি বাড়লে জানাবে।",
+          en: "This item is selling close to normal. SheshBela keeps watching and will alert you if the risk rises.",
+          bn: "এই আইটেম প্রায় স্বাভাবিকভাবে বিক্রি হচ্ছে। শেষবেলা নজর রাখবে আর ঝুঁকি বাড়লে জানাবে।",
         })}
       </p>
       <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm">

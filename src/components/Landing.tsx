@@ -174,8 +174,8 @@ export function Landing() {
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink/75">
               {t({
-                en: "TazaAI is a phone-first, Bangla-first AI assistant that helps bakeries, sweet shops and supermarket fresh sections in Bangladesh cut perishable food waste and recover lost revenue, every single day.",
-                bn: "তাজাAI একটি মোবাইল-প্রথম, বাংলা-প্রথম AI সহকারী, যা বাংলাদেশের বেকারি, মিষ্টির দোকান ও সুপারশপের ফ্রেশ সেকশনকে প্রতিদিন পচনশীল খাবারের অপচয় কমাতে আর হারানো আয় ফেরাতে সাহায্য করে।",
+                en: "SheshBela is a phone-first, Bangla-first AI assistant that helps bakeries, sweet shops and supermarket fresh sections in Bangladesh cut perishable food waste and recover lost revenue, every single day.",
+                bn: "শেষবেলা একটি মোবাইল-প্রথম, বাংলা-প্রথম AI সহকারী, যা বাংলাদেশের বেকারি, মিষ্টির দোকান ও সুপারশপের ফ্রেশ সেকশনকে প্রতিদিন পচনশীল খাবারের অপচয় কমাতে আর হারানো আয় ফেরাতে সাহায্য করে।",
               })}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -448,7 +448,7 @@ export function Landing() {
                   <td className="py-2 text-ink/70">{t({ en: "Proven in Europe; not built for Bangla, phones or BD shops", bn: "ইউরোপে প্রমাণিত; বাংলা, ফোন বা দেশি দোকানের জন্য নয়" })}</td>
                 </tr>
                 <tr>
-                  <td className="py-2 pr-3 font-semibold text-brand-700">TazaAI</td>
+                  <td className="py-2 pr-3 font-semibold text-brand-700">SheshBela</td>
                   <td className="py-2 font-medium">{t({ en: "Decides tomorrow's quantity and today's discount, in Bangla, on a phone", bn: "আগামীকালের পরিমাণ ও আজকের ছাড় ঠিক করে, বাংলায়, ফোনে" })}</td>
                 </tr>
               </tbody>
@@ -487,7 +487,7 @@ export function Landing() {
               {[
                 [{ en: "Perishables made per day", bn: "প্রতিদিন পচনশীল উৎপাদন" }, { en: "Tk 20,000", bn: "৳২০,০০০" }],
                 [{ en: "Left unsold (8%)", bn: "অবিক্রীত (৮%)" }, { en: "Tk 1,600 / day ≈ Tk 48,000 / month", bn: "৳১,৬০০ / দিন ≈ ৳৪৮,০০০ / মাস" }],
-                [{ en: "TazaAI cuts loss by 30%", bn: "তাজাAI ক্ষতি ৩০% কমায়" }, { en: "≈ Tk 14,400 / month kept", bn: "≈ ৳১৪,৪০০ / মাস বাঁচে" }],
+                [{ en: "SheshBela cuts loss by 30%", bn: "শেষবেলা ক্ষতি ৩০% কমায়" }, { en: "≈ Tk 14,400 / month kept", bn: "≈ ৳১৪,৪০০ / মাস বাঁচে" }],
                 [{ en: "Pro fee", bn: "প্রো ফি" }, { en: "Tk 1,200 / month → 12× return", bn: "৳১,২০০ / মাস → ১২ গুণ লাভ" }],
               ].map(([k, v]) => (
                 <div key={k.en} className="flex justify-between gap-4 border-b border-hairline pb-2 last:border-0">
@@ -545,7 +545,7 @@ export function Landing() {
               })}
             </p>
             <ul className="mt-3 space-y-2 text-sm text-ink/80">
-              <li>• {t({ en: "Indicator 12.3.1(b), Food Waste Index: TazaAI reports kg of food saved per outlet per month", bn: "সূচক ১২.৩.১(খ), ফুড ওয়েস্ট ইনডেক্স: তাজাAI প্রতি শাখায় মাসে কত কেজি খাবার বাঁচল তা জানায়" })}</li>
+              <li>• {t({ en: "Indicator 12.3.1(b), Food Waste Index: SheshBela reports kg of food saved per outlet per month", bn: "সূচক ১২.৩.১(খ), ফুড ওয়েস্ট ইনডেক্স: শেষবেলা প্রতি শাখায় মাসে কত কেজি খাবার বাঁচল তা জানায়" })}</li>
               <li>• {t({ en: "Taka recovered per outlet (sold instead of binned, less over-production)", bn: "প্রতি শাখায় ফেরত আসা টাকা (ফেলে না দিয়ে বিক্রি, কম অতিরিক্ত উৎপাদন)" })}</li>
               <li>• {t({ en: "Food donated through the Rescue channel", bn: "শেষ বেলা চ্যানেলে দান করা খাবার" })}</li>
               <li>• {t({ en: "Secondary: SDG 8.3, growth of micro and small enterprises", bn: "দ্বিতীয়: SDG ৮.৩, ক্ষুদ্র ও ছোট ব্যবসার প্রবৃদ্ধি" })}</li>

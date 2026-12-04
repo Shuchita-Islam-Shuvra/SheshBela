@@ -1,6 +1,6 @@
-# TazaAI: Plan the bake. Price the leftovers. Rescue the rest.
+# SheshBela: Plan the bake. Price the leftovers. Rescue the rest.
 
-TazaAI is a phone-first, Bangla-first AI assistant for Bangladeshi bakeries, sweet shops and supermarket fresh sections. It helps them cut perishable food waste and recover lost revenue every day.
+SheshBela is a phone-first, Bangla-first AI assistant for Bangladeshi bakeries, sweet shops and supermarket fresh sections. It helps them cut perishable food waste and recover lost revenue every day.
 
 | | |
 |---|---|

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, "Segoe UI", sans-serif;
+
+  /* brand */
+  --color-brand-50: #ecf7f1;
+  --color-brand-100: #d3eee0;
+  --color-brand-500: #138a5e;
+  --color-brand-600: #0f6f4c;
+  --color-brand-700: #0b573c;
+  --color-brand-900: #063223;
+  --color-cream: #fbf7f0;
+  --color-crust: #f2a600;
+
+  /* ink */
+  --color-ink: #191919;
+  --color-muted: #666666;
+  --color-hairline: #e7e7e7;
+
+  /* status (reserved: only for risk state, always with an icon + label) */
+  --color-good: #0aac23;
+  --color-good-text: #006c10;
+  --color-good-bg: #e7f7ea;
+  --color-warn: #fbb315;
+  --color-warn-text: #7a4f00;
+  --color-warn-bg: #fff5dc;
+  --color-crit: #dc3c3d;
+  --color-crit-text: #a8282a;
+  --color-crit-bg: #fdeaea;
+
+  /* chart series (validated reference palette, light mode) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-div-pos: #ec4647;
+  --color-div-neg: #257de0;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* Bangla text needs a little more line height. */
+html[lang="bn"] body {
+  line-height: 1.6;
+}
+
+input[type="range"] {
+  accent-color: var(--color-brand-600);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

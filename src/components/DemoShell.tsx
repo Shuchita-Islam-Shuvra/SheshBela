@@ -58,7 +58,7 @@ function NextStep({ current }: { current: ReturnType<typeof stepFromPath> }) {
       {next && g.next ? (
         <Link
           href={next.href}
-          className="flex items-center justify-between rounded-2xl bg-ink px-4 py-3 text-white shadow-lg hover:bg-brand-900"
+          className="group flex items-center justify-between rounded-2xl bg-ink px-4 py-3 text-white shadow-[4px_4px_0_#f2a600] transition hover:bg-brand-900"
         >
           <span>
             <span className="block text-[11px] text-white/60">
@@ -68,7 +68,7 @@ function NextStep({ current }: { current: ReturnType<typeof stepFromPath> }) {
               {t({ en: "Next", bn: "পরের ধাপ" })}: {t(g.next)}
             </span>
           </span>
-          <span aria-hidden className="text-xl">→</span>
+          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-crust text-lg font-bold text-ink transition group-hover:translate-x-0.5">→</span>
         </Link>
       ) : (
         <div className="grid grid-cols-2 gap-2 text-sm">
@@ -106,6 +106,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
 
   return (
     <DemoStateProvider>
+      <div className="dots">
       {/*
         Desktop (lg): the whole demo fits in one screen. The phone frame grows
         with the window up to 860px tall, so on a short or display-scaled laptop
@@ -120,9 +121,9 @@ export function DemoShell({ children }: { children: ReactNode }) {
             <Link href="/" className="inline-block">
               <Logo className="text-lg" />
             </Link>
-            <div className="rounded-2xl border border-hairline bg-white p-5 [@media(max-height:780px)]:p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{t(guide.step)}</p>
-              <h2 className="mt-1 text-lg font-bold">{t(guide.title)}</h2>
+            <div className="card bg-white p-5 [@media(max-height:780px)]:p-4">
+              <p className="inline-block -rotate-1 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">{t(guide.step)}</p>
+              <h2 className="display-h mt-2 text-2xl">{t(guide.title)}</h2>
               <p className="mt-2 text-sm text-ink/80">{t(guide.body)}</p>
               <div className="mt-4 rounded-xl bg-brand-50 p-3 text-xs text-brand-900">
                 <span className="font-semibold">AI · </span>
@@ -135,7 +136,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                   key={s.key}
                   href={s.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-1.5 [@media(max-height:780px)]:py-1 ${
-                    key === s.key ? "bg-white font-semibold shadow-sm" : "text-muted hover:bg-white/60"
+                    key === s.key ? "bg-white font-semibold shadow-[3px_3px_0_#191919] ring-2 ring-ink" : "text-muted hover:bg-white/60"
                   }`}
                 >
                   <span className="w-5 text-center text-xs text-muted">{i + 1}</span>
@@ -145,7 +146,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
               <Link
                 href="/demo/chain/"
                 className={`flex items-center gap-3 rounded-lg px-3 py-1.5 [@media(max-height:780px)]:py-1 ${
-                  key === "chain" ? "bg-white font-semibold shadow-sm" : "text-muted hover:bg-white/60"
+                  key === "chain" ? "bg-white font-semibold shadow-[3px_3px_0_#191919] ring-2 ring-ink" : "text-muted hover:bg-white/60"
                 }`}
               >
                 <span className="w-5 text-center text-xs text-muted">★</span>
@@ -171,8 +172,9 @@ export function DemoShell({ children }: { children: ReactNode }) {
         {/* Width follows height (about 0.52 : 1, like a phone), 360-448px. */}
         <div className="relative w-full max-w-md lg:h-full lg:max-h-[860px] lg:w-[clamp(22.5rem,calc((100dvh_-_3rem)*0.52),28rem)] lg:shrink-0">
           {/* @container: screens size their text by the phone's width, not the browser window's. */}
-          <div className="@container flex min-h-screen flex-col bg-cream lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[2.5rem] lg:border-8 lg:border-ink lg:shadow-2xl">
-            <header className="sticky top-0 z-20 bg-brand-700 px-4 pb-3 pt-3 text-white">
+          <div className="@container relative flex min-h-screen flex-col bg-cream lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[2.5rem] lg:border-8 lg:border-ink lg:shadow-[10px_10px_0_#191919]">
+            <span aria-hidden className="absolute left-1/2 top-1.5 z-30 hidden h-1.5 w-16 -translate-x-1/2 rounded-full bg-white/40 lg:block" />
+            <header className="sticky top-0 z-20 bg-gradient-to-br from-brand-700 to-brand-900 px-4 pb-3 pt-3 text-white lg:pt-5">
               <div className="flex items-center justify-between gap-2">
                 <Link href="/" className="lg:hidden" aria-label={t(ui.overview)}>
                   <Logo className="text-base" />
@@ -203,7 +205,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                   {t(guide.ai)}
                 </p>
               </details>
-              {children}
+              <div key={path} className="screen-in">{children}</div>
               <NextStep current={key} />
             </main>
 
@@ -219,7 +221,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors ${
-                      active ? "font-semibold text-brand-700" : "text-muted hover:text-ink"
+                      active ? "bg-brand-50 font-semibold text-brand-700" : "text-muted hover:text-ink"
                     }`}
                   >
                     {active && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-600" />}
@@ -242,6 +244,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
         </div>
+      </div>
       </div>
     </DemoStateProvider>
   );

@@ -88,7 +88,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-hairline p-4 shadow-sm ${
+      className={`card-soft p-4 ${
         /(^|\s)bg-/.test(className) ? "" : "bg-white"
       } ${className}`}
     >
@@ -118,7 +118,7 @@ export function SectionTitle({
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-bold leading-tight">{title}</h1>
+        <h1 className="display-h text-2xl">{title}</h1>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
       {right}

@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { type Text, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
+import { BookFlip } from "./BookFlip";
+import { CountUp } from "./CountUp";
+import { Intro } from "./Intro";
+import { Reveal } from "./Reveal";
+import { SmoothScroll } from "./SmoothScroll";
 import { LangToggle, Logo, StatusBadge } from "./ui";
 
 const REPO = "https://github.com/Shuchita-Islam-Shuvra/SheshBela";
@@ -18,9 +23,9 @@ function Section({ id, eyebrow, title, children, className = "" }: {
   return (
     <section id={id} className={`scroll-mt-20 px-5 py-16 ${className}`}>
       <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">{eyebrow}</p>
-        <h2 className="mt-2 max-w-3xl text-3xl font-bold leading-tight sm:text-4xl">{title}</h2>
-        <div className="mt-8">{children}</div>
+        <p className="inline-block -rotate-1 rounded-full bg-ink px-3 py-1 text-xs font-semibold uppercase tracking-widest text-white">{eyebrow}</p>
+        <h2 className="display-h mt-2 max-w-3xl text-3xl sm:text-5xl">{title}</h2>
+        <Reveal className="mt-8">{children}</Reveal>
       </div>
     </section>
   );
@@ -138,16 +143,18 @@ export function Landing() {
 
   return (
     <div className="bg-cream">
+      <Intro />
+      <SmoothScroll />
       {/* Nav */}
       <header className="sticky top-0 z-30 border-b border-hairline/80 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
           <Logo className="text-lg" />
           <nav className="hidden items-center gap-6 text-sm text-muted md:flex">
-            <a href="#problem" className="hover:text-ink">{t({ en: "Problem", bn: "সমস্যা" })}</a>
-            <a href="#solution" className="hover:text-ink">{t({ en: "Solution", bn: "সমাধান" })}</a>
-            <a href="#how" className="hover:text-ink">{t({ en: "How it works", bn: "কীভাবে কাজ করে" })}</a>
-            <a href="#business" className="hover:text-ink">{t({ en: "Business", bn: "ব্যবসা" })}</a>
-            <a href="#impact" className="hover:text-ink">SDG 12.3</a>
+            <a href="#problem" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Problem", bn: "সমস্যা" })}</a>
+            <a href="#solution" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Solution", bn: "সমাধান" })}</a>
+            <a href="#how" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "How it works", bn: "কীভাবে কাজ করে" })}</a>
+            <a href="#business" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Business", bn: "ব্যবসা" })}</a>
+            <a href="#impact" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">SDG 12.3</a>
           </nav>
           <div className="flex items-center gap-3">
             <LangToggle />
@@ -159,7 +166,7 @@ export function Landing() {
       </header>
 
       {/* Hero */}
-      <section className="px-5 pb-16 pt-12 sm:pt-20">
+      <section className="dots px-5 pb-16 pt-12 sm:pt-20">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
@@ -169,16 +176,16 @@ export function Landing() {
               </span>
               <span className="rounded-full bg-[#bf8b2e] px-3 py-1 text-white">SDG 12.3</span>
             </div>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-6xl">
+            <h1 className="hero-rise display mt-5 text-5xl text-brand-700 sm:text-7xl lg:text-[5.25rem]">
               {t(ui.tagline)}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-ink/75">
+            <p className="hero-rise mt-5 max-w-xl text-lg text-ink/75" style={{ "--d": "2.1s" } as CSSProperties}>
               {t({
                 en: "SheshBela is a phone-first, Bangla-first AI assistant that helps bakeries, sweet shops and supermarket fresh sections in Bangladesh cut perishable food waste and recover lost revenue, every single day.",
                 bn: "শেষবেলা একটি মোবাইল-প্রথম, বাংলা-প্রথম AI সহকারী, যা বাংলাদেশের বেকারি, মিষ্টির দোকান ও সুপারশপের ফ্রেশ সেকশনকে প্রতিদিন পচনশীল খাবারের অপচয় কমাতে আর হারানো আয় ফেরাতে সাহায্য করে।",
               })}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ "--d": "2.25s" } as CSSProperties}>
               <Link href="/demo/setup/" className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">
                 {t({ en: "Start the guided demo", bn: "গাইডেড ডেমো শুরু করুন" })} →
               </Link>
@@ -191,6 +198,8 @@ export function Landing() {
           {/* Hero preview card */}
           <div className="relative">
             <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-crust/30 via-brand-100 to-transparent blur-2xl" />
+            <span className="sticker bg-crust text-ink -right-2 -top-5" style={{ "--r": "5deg" } as CSSProperties}>{t({ en: "+Tk 110 revenue", bn: "+৳১১০ আয়" })}</span>
+            <span className="sticker bg-tomato text-white -bottom-4 -left-3" style={{ "--r": "-5deg" } as CSSProperties}>{t({ en: "0 pieces wasted", bn: "০টি নষ্ট" })}</span>
             <div className="rounded-3xl border border-hairline bg-white p-5 shadow-xl">
               <div className="flex items-center justify-between text-xs text-muted">
                 <span>{t(ui.shop)}</span>
@@ -222,6 +231,22 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Running ribbon */}
+      <div className="marquee no-print" aria-hidden>
+        <div className="marquee-track">
+          {[0, 1].map((i) => (
+            <span key={i} className="marquee-run">
+              {[0, 1].flatMap(() => [t({ en: "Plan the bake", bn: "হিসাব করে বানান" }), t({ en: "Price the leftovers", bn: "সময়মতো দাম কমান" }), t({ en: "Rescue the rest", bn: "বাকিটা বাঁচান" }), "SDG 12.3", t({ en: "Made for Bangladesh", bn: "বাংলাদেশের জন্য" })]).map((w, k) => (
+                <span key={k}>{w}<i>✦</i></span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Book flip: one day at the bakery */}
+      <BookFlip />
+
       {/* Problem */}
       <Section
         id="problem"
@@ -234,7 +259,7 @@ export function Landing() {
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {problems.map((p) => (
-            <div key={p.title.en} className="rounded-2xl border border-hairline bg-cream p-5">
+            <div key={p.title.en} className="card bg-cream p-5">
               <p className="text-2xl" aria-hidden>{p.icon}</p>
               <h3 className="mt-3 font-bold">{t(p.title)}</h3>
               <p className="mt-2 text-sm text-ink/75">{t(p.body)}</p>
@@ -257,7 +282,7 @@ export function Landing() {
       >
         <div className="grid gap-4 lg:grid-cols-3">
           {loop.map((l, i) => (
-            <Link key={l.module.en} href={l.href} className={`group rounded-2xl border p-6 transition hover:-translate-y-1 hover:shadow-lg ${l.color}`}>
+            <Link key={l.module.en} href={l.href} className={`group card p-6 ${l.color}`}>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 {i + 1} · {t(l.time)}
               </p>
@@ -274,7 +299,7 @@ export function Landing() {
           ))}
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl bg-white p-5 text-sm">
+          <div className="card bg-white p-5 text-sm">
             <p className="font-bold">🗣️ {t({ en: "Explained in Bangla", bn: "বাংলায় ব্যাখ্যা" })}</p>
             <p className="mt-1 text-ink/70">
               {t({
@@ -283,7 +308,7 @@ export function Landing() {
               })}
             </p>
           </div>
-          <div className="rounded-2xl bg-white p-5 text-sm">
+          <div className="card bg-white p-5 text-sm">
             <p className="font-bold">👆 {t({ en: "Owner stays in control", bn: "সিদ্ধান্ত মালিকের হাতে" })}</p>
             <p className="mt-1 text-ink/70">
               {t({
@@ -292,7 +317,7 @@ export function Landing() {
               })}
             </p>
           </div>
-          <div className="rounded-2xl bg-white p-5 text-sm">
+          <div className="card bg-white p-5 text-sm">
             <p className="font-bold">📱 {t({ en: "Works without a POS", bn: "POS ছাড়াও চলে" })}</p>
             <p className="mt-1 text-ink/70">
               {t({
@@ -340,7 +365,7 @@ export function Landing() {
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-hairline p-5">
+          <div className="card p-5">
             <h3 className="font-bold">{t({ en: "How we will prove it works", bn: "কীভাবে প্রমাণ করব এটি কাজ করে" })}</h3>
             <ul className="mt-3 space-y-2 text-sm text-ink/80">
               <li>• {t({ en: "Forecast: WAPE and pinball loss vs a \"same as last week\" baseline", bn: "পূর্বাভাস: \"গত সপ্তাহের মতো\" এর বিপরীতে WAPE ও পিনবল লস" })}</li>
@@ -350,7 +375,7 @@ export function Landing() {
               <li>• {t({ en: "Pilot: same metrics on a partner Dhaka bakery, reported honestly", bn: "পাইলট: ঢাকার পার্টনার বেকারিতে একই মাপকাঠি, সৎভাবে রিপোর্ট" })}</li>
             </ul>
           </div>
-          <div className="rounded-2xl border border-hairline p-5">
+          <div className="card p-5">
             <h3 className="font-bold">{t({ en: "Technology", bn: "প্রযুক্তি" })}</h3>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted">{t({ en: "Modelling", bn: "মডেলিং" })}</dt>
@@ -396,7 +421,7 @@ export function Landing() {
               role: { en: "Second paying segment", bn: "দ্বিতীয় পেইং সেগমেন্ট" },
             },
           ].map((s) => (
-            <div key={s.title.en} className="rounded-2xl border border-hairline bg-white p-5">
+            <div key={s.title.en} className="card bg-white p-5">
               <h3 className="font-bold">{t(s.title)}</h3>
               <p className="mt-2 text-sm text-ink/75">{t(s.why)}</p>
               <p className="mt-3 inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{t(s.role)}</p>
@@ -410,7 +435,7 @@ export function Landing() {
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl bg-white p-5">
+          <div className="card bg-white p-5">
             <h3 className="font-bold">{t({ en: "Size of the opportunity", bn: "সুযোগের আকার" })}</h3>
             <ul className="mt-3 space-y-3 text-sm">
               <li>
@@ -431,7 +456,7 @@ export function Landing() {
               </li>
             </ul>
           </div>
-          <div className="rounded-2xl bg-white p-5">
+          <div className="card bg-white p-5">
             <h3 className="font-bold">{t({ en: "Alternatives today", bn: "এখনকার বিকল্প" })}</h3>
             <table className="mt-3 w-full text-left text-sm">
               <tbody className="divide-y divide-hairline">
@@ -471,7 +496,7 @@ export function Landing() {
             { name: "Chain", price: { en: "Tk 900 / outlet / month", bn: "৳৯০০ / শাখা / মাস" }, who: { en: "Multi-outlet dashboard, central production planning, POS integration", bn: "বহু-শাখা ড্যাশবোর্ড, কেন্দ্রীয় উৎপাদন পরিকল্পনা, POS সংযোগ" } },
             { name: "Impact report", price: { en: "Add-on, per report", bn: "অ্যাড-অন, প্রতি রিপোর্ট" }, who: { en: "Verified waste-reduction figures for chains with sustainability goals", bn: "টেকসই লক্ষ্যওয়ালা চেইনের জন্য যাচাই করা অপচয়-হ্রাসের হিসাব" } },
           ].map((tier) => (
-            <div key={tier.name} className={`rounded-2xl border p-5 ${tier.highlight ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-hairline"}`}>
+            <div key={tier.name} className={`card p-5 ${tier.highlight ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-hairline"}`}>
               <p className="text-sm font-semibold text-muted">{tier.name}</p>
               <p className="mt-1 text-xl font-bold">{t(tier.price)}</p>
               <p className="mt-2 text-sm text-ink/75">{t(tier.who)}</p>
@@ -481,7 +506,7 @@ export function Landing() {
         <p className="mt-2 text-xs text-muted">{t({ en: "Draft prices, being tested in owner interviews.", bn: "খসড়া দাম, মালিকদের সাক্ষাৎকারে যাচাই চলছে।" })}</p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl bg-cream p-6">
+          <div className="card bg-cream p-6">
             <h3 className="font-bold">{t({ en: "Unit economics (illustrative)", bn: "ইউনিট ইকোনমিক্স (উদাহরণ)" })}</h3>
             <div className="mt-4 space-y-2 text-sm">
               {[
@@ -503,7 +528,7 @@ export function Landing() {
               })}
             </p>
           </div>
-          <div className="rounded-2xl bg-cream p-6">
+          <div className="card bg-cream p-6">
             <h3 className="font-bold">{t({ en: "Growth path", bn: "বৃদ্ধির পথ" })}</h3>
             <ol className="mt-4 space-y-4 text-sm">
               <li>
@@ -529,15 +554,27 @@ export function Landing() {
         eyebrow={t({ en: "Impact", bn: "প্রভাব" })}
         title={t({ en: "Measured in kilograms saved and taka recovered.", bn: "মাপা হয় বাঁচানো কেজি আর ফেরত আসা টাকায়।" })}
       >
+        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+          {[
+            { v: 16, suf: { en: " kg", bn: " কেজি" }, pre: { en: "", bn: "" }, label: { en: "food saved in one sample week", bn: "এক নমুনা সপ্তাহে বাঁচানো খাবার" } },
+            { v: 3360, suf: { en: "", bn: "" }, pre: { en: "Tk ", bn: "৳" }, label: { en: "recovered in the same week", bn: "একই সপ্তাহে ফেরত আসা টাকা" } },
+            { v: 30, suf: { en: "%", bn: "%" }, pre: { en: "−", bn: "−" }, label: { en: "less waste at one outlet", bn: "একটি আউটলেটে কম অপচয়" } },
+          ].map((x) => (
+            <div key={x.label.en} className="card bg-brand-700 p-5 text-white">
+              <p className="display-h text-5xl text-crust"><CountUp value={x.v} pre={t(x.pre)} suf={t(x.suf)} /></p>
+              <p className="mt-2 text-sm text-white/85">{t(x.label)}</p>
+            </div>
+          ))}
+        </div>
         <div className="grid gap-4 md:grid-cols-[auto_1fr]">
-          <div className="grid h-40 w-40 place-items-center rounded-2xl bg-[#bf8b2e] text-center text-white">
+          <div className="grid h-40 w-40 place-items-center card bg-[#bf8b2e] text-center text-white">
             <div>
               <p className="text-sm font-semibold">SDG</p>
               <p className="text-5xl font-extrabold">12.3</p>
               <p className="mt-1 text-[11px] uppercase tracking-wide">{t({ en: "Food waste", bn: "খাদ্য অপচয়" })}</p>
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-6">
+          <div className="card bg-white p-6">
             <p className="font-bold">
               {t({
                 en: "Target 12.3: halve per capita food waste at retail and consumer levels and reduce food losses along supply chains.",
@@ -568,7 +605,7 @@ export function Landing() {
             { date: { en: "16–20 Dec", bn: "১৬–২০ ডিসেম্বর" }, title: { en: "Build: polish", bn: "বিল্ড: পরিপূর্ণতা" }, body: { en: "Backtest, Bangla explanations, BD calendar & weather, Rescue, pilot fine-tune, replay mode.", bn: "ব্যাকটেস্ট, বাংলা ব্যাখ্যা, দেশি ক্যালেন্ডার ও আবহাওয়া, শেষ বেলা, পাইলট ফাইন-টিউন, রিপ্লে মোড।" } },
             { date: { en: "21 Dec", bn: "২১ ডিসেম্বর" }, title: { en: "Demo Day", bn: "ডেমো ডে" }, body: { en: "Live replay of a real pilot day, backtest results and kg saved.", bn: "আসল পাইলট দিনের লাইভ রিপ্লে, ব্যাকটেস্টের ফল ও বাঁচানো কেজি।" } },
           ].map((s) => (
-            <li key={s.date.en} className={`rounded-2xl border p-5 ${s.done ? "border-brand-600 bg-brand-50" : "border-hairline"}`}>
+            <li key={s.date.en} className={`card p-5 ${s.done ? "border-brand-600 bg-brand-50" : "border-hairline"}`}>
               <p className="text-xs font-semibold text-brand-700">{t(s.date)}{s.done ? " · ✓" : ""}</p>
               <p className="mt-1 font-bold">{t(s.title)}</p>
               <p className="mt-2 text-sm text-ink/75">{t(s.body)}</p>
@@ -579,21 +616,21 @@ export function Landing() {
 
       {/* CTA */}
       <section className="px-5 py-16">
-        <div className="mx-auto max-w-4xl rounded-3xl bg-brand-700 p-10 text-center text-white">
-          <h2 className="text-3xl font-bold">{t({ en: "Walk through a day at Mitali Bakery", bn: "মিতালী বেকারির একটি দিন ঘুরে দেখুন" })}</h2>
+        <div className="mx-auto max-w-4xl rounded-3xl border-2 border-ink bg-brand-700 p-10 text-center text-white shadow-[8px_8px_0_#191919]">
+          <h2 className="display-h text-4xl sm:text-6xl">{t({ en: "Walk through a day at Mitali Bakery", bn: "মিতালী বেকারির একটি দিন ঘুরে দেখুন" })}</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
             {t({
               en: "7 short steps, about 3 minutes: setup → morning plan → sales → afternoon risk → discount what-if → evening rescue → impact. Works on any phone.",
               bn: "৭টি ছোট ধাপ, প্রায় ৩ মিনিট: সেটআপ → সকালের পরিকল্পনা → বিক্রি → বিকালের ঝুঁকি → ছাড়ের যদি-তাহলে → সন্ধ্যার উদ্ধার → ফলাফল। যেকোনো ফোনে চলে।",
             })}
           </p>
-          <Link href="/demo/setup/" className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-semibold text-brand-700 hover:bg-cream">
+          <Link href="/demo/setup/" className="mt-6 inline-block rounded-full bg-crust px-7 py-3.5 font-bold text-ink transition hover:-translate-y-0.5 hover:bg-white">
             {t(ui.openDemo)} →
           </Link>
         </div>
       </section>
 
-      <footer className="border-t border-hairline px-5 py-8 text-sm text-muted">
+      <footer className="overflow-hidden border-t border-hairline px-5 pt-8 text-sm text-muted">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <Logo />
@@ -609,6 +646,7 @@ export function Landing() {
             <span>MIT License</span>
           </div>
         </div>
+        <p aria-hidden className="display-h mt-6 select-none text-center text-[19vw] leading-[0.8] text-brand-700/10">{t(ui.brand)}</p>
       </footer>
     </div>
   );

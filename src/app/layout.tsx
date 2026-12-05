@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Bengali } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const display = Bricolage_Grotesque({ variable: "--font-display-src", subsets: ["latin"] });
 const bengali = Noto_Sans_Bengali({
   variable: "--font-bengali",
   subsets: ["bengali"],
@@ -48,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${bengali.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${bengali.variable} ${display.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

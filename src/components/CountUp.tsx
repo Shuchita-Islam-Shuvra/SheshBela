@@ -5,7 +5,7 @@ import { num } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
 /** A number that counts up once when it scrolls into view (Bangla digits in Bangla). */
-export function CountUp({ value, pre = "", suf = "" }: { value: number; pre?: string; suf?: string }) {
+export function CountUp({ value, pre = "", suf = "", decimals = 0 }: { value: number; pre?: string; suf?: string; decimals?: number }) {
   const { lang } = useLang();
   const ref = useRef<HTMLSpanElement>(null);
   const [v, setV] = useState(value);
@@ -35,5 +35,5 @@ export function CountUp({ value, pre = "", suf = "" }: { value: number; pre?: st
     };
   }, [value]);
 
-  return <span ref={ref}>{pre}{num(Math.round(v), lang)}{suf}</span>;
+  return <span ref={ref}>{pre}{num(v, lang, decimals)}{suf}</span>;
 }

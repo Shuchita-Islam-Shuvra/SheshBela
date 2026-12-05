@@ -65,10 +65,10 @@ export default function SalesPage() {
             <span className="text-sm text-muted">{t({ en: "Sold so far today", bn: "আজ এ পর্যন্ত বিক্রি" })}</span>
             <span className="text-xl font-bold">{num(totalSold, lang)}</span>
           </Card>
-          <ul className="space-y-2">
+          <ul className="demo-stagger grid gap-2 @min-[600px]:grid-cols-2">
             {items.map((item) => (
               <li key={item.id}>
-                <Card className="p-3!">
+                <Card className="demo-lift h-full p-3!">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold leading-snug">{t(item.name)}</p>
@@ -102,7 +102,7 @@ export default function SalesPage() {
                   </div>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-hairline">
                     <div
-                      className="h-full rounded-full bg-brand-500 transition-all"
+                      className="demo-grow h-full rounded-full bg-brand-500 transition-all duration-500"
                       style={{ width: `${(sold[item.id] / item.planQty) * 100}%` }}
                     />
                   </div>
@@ -131,10 +131,10 @@ export default function SalesPage() {
               bn: "বন্ধের সময় তাকে কী বাকি আছে গুনে লিখুন। এক মিনিটও লাগে না।",
             })}
           </p>
-          <ul className="space-y-2">
+          <ul className="demo-stagger grid gap-2 @min-[600px]:grid-cols-2">
             {items.map((item) => (
               <li key={item.id}>
-                <Card className="flex items-center justify-between gap-2 p-3!">
+                <Card className="flex h-full items-center justify-between gap-2 p-3!">
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug">{t(item.name)}</p>
                     <p className="text-xs text-muted">{t(item.shelfLife)}</p>

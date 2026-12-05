@@ -23,6 +23,12 @@ export default function RescuePage() {
   const totalKg = rescue.reduce((s, r) => s + r.left * itemById[r.id].unitKg, 0);
   const dealRevenue = deal.reduce((s, r) => s + r.left * r.dealPrice, 0);
   const donateKg = donate.reduce((s, r) => s + r.left * itemById[r.id].unitKg, 0);
+  // Live split of the pieces, following the Deal / Donate / Keep buttons.
+  const split = (["deal", "donate", "keep"] as const).map((k) => ({
+    k,
+    pieces: rescue.filter((r) => route[r.id] === k).reduce((s, r) => s + r.left, 0),
+  }));
+  const splitColor: Record<Route, string> = { deal: "bg-crust", donate: "bg-brand-600", keep: "bg-ink" };
 
   // The post is written in Bangla for the shop's customers, from a fixed template.
   const postBn = [
@@ -77,8 +83,28 @@ export default function RescuePage() {
         })}
       />
 
-      <Card className="mb-4 p-0! overflow-hidden">
-        <ul className="divide-y divide-hairline">
+      {/* Wide screens: item routing and pickup on the left, the deal post on the right. */}
+      <div className="grid gap-4 @min-[600px]:grid-cols-[7fr_6fr] @min-[600px]:grid-rows-[auto_1fr] @min-[600px]:items-start">
+      <Card className="overflow-hidden p-0!">
+        <div className="border-b border-hairline px-3 py-3">
+          <p className="mb-2 text-xs font-semibold text-muted">
+            {t({ en: `Where the ${totalPieces} pieces go`, bn: `${num(totalPieces, "bn")}টি কোথায় যাচ্ছে` })}
+          </p>
+          <div className="demo-grow flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+            {split.map((s) => (
+              <span key={s.k} className={`basis-0 transition-[flex-grow] duration-500 ${splitColor[s.k]}`} style={{ flexGrow: s.pieces }} />
+            ))}
+          </div>
+          <ul className="mt-2 flex gap-4 text-xs text-muted">
+            {split.map((s) => (
+              <li key={s.k} className="inline-flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-sm ${splitColor[s.k]}`} aria-hidden />
+                {t(routeLabel[s.k])} <b className="text-ink">{num(s.pieces, lang)}</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ul className="demo-stagger divide-y divide-hairline">
           {rescue.map((r) => {
             const it = itemById[r.id];
             return (
@@ -89,7 +115,7 @@ export default function RescuePage() {
                     {num(r.left, lang)} {t(it.unit)} · {t({ en: "deal", bn: "ডিল" })} {money(r.dealPrice, lang)}
                   </p>
                 </div>
-                <div className="flex shrink-0 rounded-lg border border-hairline p-0.5 text-[11px]" role="group" aria-label={t(it.name)}>
+                <div className="flex shrink-0 rounded-lg border border-hairline p-0.5 text-xs" role="group" aria-label={t(it.name)}>
                   {(["deal", "donate", "keep"] as const).map((k) => (
                     <button
                       key={k}
@@ -117,8 +143,8 @@ export default function RescuePage() {
       </Card>
 
       {/* Deal post preview */}
-      <Card className="mb-4">
-        <div className="mb-2 flex items-center justify-between">
+      <Card className="@min-[600px]:col-start-2 @min-[600px]:row-span-2 @min-[600px]:row-start-1">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2">
           <h2 className="text-sm font-semibold">
             📣 {t({ en: "Shesh Bela Deal post", bn: "শেষ বেলা ডিল পোস্ট" })}
           </h2>
@@ -136,7 +162,7 @@ export default function RescuePage() {
                 <img src="/icon.svg" alt="" width={32} height={32} className="rounded-full" />
                 <div>
                   <p className="text-sm font-semibold">{t({ en: "Mitali Bakery & Sweets", bn: "মিতালী বেকারি অ্যান্ড সুইটস" })}</p>
-                  <p className="text-[11px] text-muted">{t({ en: "Shop page · post preview", bn: "দোকানের পেজ · পোস্টের প্রিভিউ" })}</p>
+                  <p className="text-xs text-muted">{t({ en: "Shop page · post preview", bn: "দোকানের পেজ · পোস্টের প্রিভিউ" })}</p>
                 </div>
               </div>
               <p lang="bn" className="whitespace-pre-line text-[15px] leading-relaxed">
@@ -150,20 +176,24 @@ export default function RescuePage() {
               <button
                 type="button"
                 onClick={copy}
-                className="rounded-lg bg-crust py-2 text-sm font-semibold text-ink hover:brightness-95"
+                className="min-h-10 rounded-lg bg-crust px-2 py-2 text-sm font-semibold leading-tight text-ink hover:brightness-95"
               >
                 {copied ? `✓ ${t({ en: "Copied", bn: "কপি হয়েছে" })}` : t({ en: "Copy post text", bn: "পোস্ট কপি করুন" })}
               </button>
-              <button
-                type="button"
-                disabled
-                className="cursor-not-allowed rounded-lg border border-hairline py-2 text-sm text-muted"
-                title={t({ en: "Available in the build phase", bn: "বিল্ড ফেজে আসবে" })}
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(postBn)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => demo.set("dealPosted", true)}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#1f8f4e] px-2 py-2 text-center text-sm font-semibold leading-tight text-white hover:bg-[#187540]"
               >
-                {t({ en: "Post to page", bn: "পেজে পোস্ট করুন" })}
-              </button>
+                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+                  <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z" />
+                </svg>
+                {t({ en: "Share on WhatsApp", bn: "হোয়াটসঅ্যাপে শেয়ার" })}
+              </a>
             </div>
-            <p className="mt-2 text-[11px] text-muted">
+            <p className="mt-2 text-xs text-muted">
               {t({
                 en: "Also prints as a shelf sign. Deal prices never go below the item's price floor.",
                 bn: "দোকানের তাকে লাগানোর জন্য প্রিন্টও করা যায়। ডিলের দাম কখনও নির্ধারিত সর্বনিম্ন দামের নিচে যায় না।",
@@ -174,7 +204,7 @@ export default function RescuePage() {
       </Card>
 
       {/* Partner pickup */}
-      <Card>
+      <Card className="@min-[600px]:col-start-1 @min-[600px]:row-start-2">
         <h2 className="text-sm font-semibold">🤝 {t({ en: "Food partner pickup", bn: "খাদ্য পার্টনারের সংগ্রহ" })}</h2>
         <p className="mt-1 text-sm">{t(foodPartner.name)}</p>
         <p className="text-xs text-muted">
@@ -213,7 +243,9 @@ export default function RescuePage() {
         )}
       </Card>
 
-      <p className="mt-4 text-center text-[11px] text-muted">{t(ui.sample)}</p>
+      </div>
+
+      <p className="mt-4 text-center text-xs text-muted">{t(ui.sample)}</p>
     </div>
   );
 }

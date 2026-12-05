@@ -1,5 +1,6 @@
 "use client";
 
+import { CountUp } from "@/components/CountUp";
 import { Card, SectionTitle } from "@/components/ui";
 import { centralPlan, chainFee, itemById, outlets } from "@/lib/data";
 import { kg, money, num, pct } from "@/lib/i18n";
@@ -30,19 +31,25 @@ export default function ChainPage() {
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Card className="bg-brand-700 text-white">
           <p className="text-xs text-white/75">{t({ en: "Food saved, all outlets", bn: "সব শাখায় খাবার বাঁচল" })}</p>
-          <p className="mt-1 text-2xl font-bold">{kg(totalBefore - totalWith, lang)}</p>
+          <p className="mt-1 text-2xl font-bold">
+            <CountUp value={totalBefore - totalWith} decimals={1} suf={t({ en: " kg", bn: " কেজি" })} />
+          </p>
           <p className="text-xs text-white/85">
             ▼ {pct(Math.round(((totalBefore - totalWith) / totalBefore) * 100), lang)} {t({ en: "less waste", bn: "কম অপচয়" })}
           </p>
         </Card>
         <Card className="bg-crust/90">
           <p className="text-xs text-ink/70">{t({ en: "Taka recovered", bn: "টাকা ফেরত এলো" })}</p>
-          <p className="mt-1 text-2xl font-bold">{money(totalRecovered, lang)}</p>
+          <p className="mt-1 text-2xl font-bold">
+            <CountUp value={totalRecovered} pre={t({ en: "Tk ", bn: "৳" })} />
+          </p>
           <p className="text-xs text-ink/80">≈ {money(monthlyRecovered, lang)} {t({ en: "/ month", bn: "/ মাস" })}</p>
         </Card>
       </div>
 
-      <Card className="mb-4">
+      <div className="grid gap-4 @min-[600px]:grid-cols-2 @min-[600px]:items-start">
+      <div className="space-y-4">
+      <Card>
         <p className="mb-3 text-sm font-semibold">{t({ en: "Waste cut by outlet", bn: "শাখাভিত্তিক অপচয় কমেছে" })}</p>
         <ul className="space-y-3">
           {outlets.map((o, i) => (
@@ -51,7 +58,7 @@ export default function ChainPage() {
                 <span className="font-medium">
                   {t(o.name)}
                   {o.isThisShop && (
-                    <span className="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700">
+                    <span className="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-[12px] font-semibold text-brand-700">
                       {t({ en: "this shop", bn: "এই দোকান" })}
                     </span>
                   )}
@@ -59,9 +66,9 @@ export default function ChainPage() {
                 <span className="font-semibold tabular-nums">{pct(cuts[i], lang)}</span>
               </div>
               <div className="h-2.5 rounded-full bg-hairline">
-                <div className="h-full rounded-full bg-series-1" style={{ width: `${(cuts[i] / maxCut) * 100}%` }} />
+                <div className="demo-grow h-full rounded-full bg-series-1" style={{ width: `${(cuts[i] / maxCut) * 100}%`, animationDelay: `${150 + i * 120}ms` }} />
               </div>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 {kg(o.wasteBefore, lang)} → {kg(o.wasteWith, lang)} · {money(o.recovered, lang)} ·{" "}
                 {t({ en: `${o.accepted}% suggestions accepted`, bn: `${num(o.accepted, "bn")}% পরামর্শ গ্রহণ` })} ·{" "}
                 {o.atRisk > 0 && (
@@ -75,7 +82,7 @@ export default function ChainPage() {
         </ul>
       </Card>
 
-      <Card className="mb-4 border-warn bg-warn-bg">
+      <Card className="border-warn bg-warn-bg">
         <p className="text-sm font-semibold text-warn-text">
           ● {t({ en: "Manager insight", bn: "ম্যানেজারের জন্য" })}
         </p>
@@ -87,11 +94,13 @@ export default function ChainPage() {
         </p>
       </Card>
 
-      <Card className="mb-4">
+      </div>
+      <div className="space-y-4">
+      <Card>
         <p className="text-sm font-semibold">{t({ en: "Tomorrow's central production plan", bn: "আগামীকালের কেন্দ্রীয় উৎপাদন পরিকল্পনা" })}</p>
         <p className="mb-2 text-xs text-muted">{t({ en: "Sent to the central kitchen at 9 PM", bn: "রাত ৯টায় কেন্দ্রীয় রান্নাঘরে পাঠানো হয়" })}</p>
         <table className="w-full text-left text-sm">
-          <thead className="text-[11px] text-muted">
+          <thead className="text-xs text-muted">
             <tr>
               <th className="py-1 font-medium">{t({ en: "Item", bn: "আইটেম" })}</th>
               <th className="py-1 text-right font-medium">{t({ en: "Usual", bn: "সাধারণত" })}</th>
@@ -107,7 +116,7 @@ export default function ChainPage() {
                   <td className="py-1.5 text-right tabular-nums text-muted">{num(c.usual, lang)}</td>
                   <td className="py-1.5 text-right font-semibold tabular-nums">
                     {num(c.plan, lang)}{" "}
-                    <span className={`text-[11px] ${delta < 0 ? "text-brand-600" : "text-series-1"}`}>
+                    <span className={`text-xs ${delta < 0 ? "text-brand-600" : "text-series-1"}`}>
                       {delta < 0 ? "▼" : "▲"}
                       {num(Math.abs(delta), lang)}
                     </span>
@@ -125,6 +134,8 @@ export default function ChainPage() {
           bn: `চেইন প্ল্যান: প্রতি শাখা ${money(chainFee, "bn")} = ${num(outlets.length, "bn")}টি শাখায় মাসে ${money(monthlyFee, "bn")}, বিপরীতে প্রায় ${money(monthlyRecovered, "bn")} ফেরত (${num(Math.round(monthlyRecovered / monthlyFee), "bn")} গুণ)।`,
         })}
       </Card>
+      </div>
+      </div>
     </div>
   );
 }

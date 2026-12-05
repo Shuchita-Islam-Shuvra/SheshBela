@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { weekTotals } from "@/lib/data";
 import { type Text, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 import { BookFlip } from "./BookFlip";
@@ -9,7 +10,7 @@ import { CountUp } from "./CountUp";
 import { Intro } from "./Intro";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
-import { LangToggle, Logo, StatusBadge } from "./ui";
+import { LangToggle, Logo, StatusBadge, ThemeToggle } from "./ui";
 
 const REPO = "https://github.com/Shuchita-Islam-Shuvra/SheshBela";
 
@@ -83,7 +84,7 @@ const loop: {
       bn: "স্টকআউট সংশোধনসহ কোয়ান্টাইল চাহিদা পূর্বাভাস, তারপর নিউজভেন্ডর পরিমাণ।",
     },
     href: "/demo/",
-    color: "bg-crust/20 border-crust/40",
+    color: "bg-crust/20",
   },
   {
     time: { en: "Afternoon", bn: "বিকাল" },
@@ -97,7 +98,7 @@ const loop: {
       bn: "সেল-আউট সময়ের সারভাইভাল মডেল + শেখা ছাড়-প্রতিক্রিয়া + আয়/অপচয় অপটিমাইজার।",
     },
     href: "/demo/risk/",
-    color: "bg-series-2/10 border-series-2/30",
+    color: "bg-series-2/10",
   },
   {
     time: { en: "Evening", bn: "সন্ধ্যা" },
@@ -111,7 +112,7 @@ const loop: {
       bn: "বাকি ঝুঁকির ক্রম; স্বয়ংক্রিয় বাংলা ডিল পোস্ট ও দানের তালিকা।",
     },
     href: "/demo/rescue/",
-    color: "bg-brand-100/60 border-brand-100",
+    color: "bg-brand-100/60",
   },
 ];
 
@@ -139,16 +140,20 @@ function Box({ title, sub, tone = "white" }: { title: string; sub?: string; tone
 }
 
 export function Landing() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
 
   return (
-    <div className="bg-cream">
+    <div className="site-ui overflow-x-clip bg-cream">
       <Intro />
       <SmoothScroll />
       {/* Nav */}
       <header className="sticky top-0 z-30 border-b border-hairline/80 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-          <Logo className="text-lg" />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-5">
+          {/* Phones: a smaller wordmark so it is not covered by the toggles; under 360px only the icon. */}
+          <Logo
+            className="display-h shrink-0 text-xl min-[400px]:text-2xl sm:text-3xl [&_img]:size-8 sm:[&_img]:size-10 max-[359px]:[&>span]:sr-only"
+            size={40}
+          />
           <nav className="hidden items-center gap-6 text-sm text-muted md:flex">
             <a href="#problem" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Problem", bn: "সমস্যা" })}</a>
             <a href="#solution" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Solution", bn: "সমাধান" })}</a>
@@ -156,7 +161,8 @@ export function Landing() {
             <a href="#business" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">{t({ en: "Business", bn: "ব্যবসা" })}</a>
             <a href="#impact" className="rounded-full px-3 py-1.5 transition hover:bg-brand-600 hover:text-white">SDG 12.3</a>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <LangToggle />
             <Link href="/demo/setup/" className="hidden rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:inline-block">
               {t(ui.openDemo)}
@@ -166,8 +172,9 @@ export function Landing() {
       </header>
 
       {/* Hero */}
-      <section className="dots px-5 pb-16 pt-12 sm:pt-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
+      {/* On large screens the hero fills exactly one window (minus the nav), so the ribbon starts just below the fold instead of peeking in cut off. */}
+      <section className="dots px-5 pb-16 pt-12 sm:pt-20 lg:flex lg:min-h-[calc(100svh-4.1rem)] lg:items-center lg:py-10">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="flex flex-wrap gap-2 text-xs font-medium">
               <span className="rounded-full bg-white px-3 py-1 shadow-sm">Aethermind 2026</span>
@@ -176,16 +183,17 @@ export function Landing() {
               </span>
               <span className="rounded-full bg-[#bf8b2e] px-3 py-1 text-white">SDG 12.3</span>
             </div>
-            <h1 className="hero-rise display mt-5 text-5xl text-brand-700 sm:text-7xl lg:text-[5.25rem]">
+            {/* The product name is in the nav (top left); the hero leads with the tagline. */}
+            <h1 className="hero-rise display-h mt-5 max-w-xl text-balance text-4xl text-ink sm:text-5xl">
               {t(ui.tagline)}
             </h1>
-            <p className="hero-rise mt-5 max-w-xl text-lg text-ink/75" style={{ "--d": "2.1s" } as CSSProperties}>
+            <p className="hero-rise mt-5 max-w-xl text-lg text-ink/75" style={{ "--d": "2.15s" } as CSSProperties}>
               {t({
                 en: "SheshBela is a phone-first, Bangla-first AI assistant that helps bakeries, sweet shops and supermarket fresh sections in Bangladesh cut perishable food waste and recover lost revenue, every single day.",
                 bn: "শেষবেলা একটি মোবাইল-প্রথম, বাংলা-প্রথম AI সহকারী, যা বাংলাদেশের বেকারি, মিষ্টির দোকান ও সুপারশপের ফ্রেশ সেকশনকে প্রতিদিন পচনশীল খাবারের অপচয় কমাতে আর হারানো আয় ফেরাতে সাহায্য করে।",
               })}
             </p>
-            <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ "--d": "2.25s" } as CSSProperties}>
+            <div className="hero-rise mt-8 flex flex-wrap gap-3" style={{ "--d": "2.3s" } as CSSProperties}>
               <Link href="/demo/setup/" className="rounded-full bg-brand-600 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-600/20 hover:bg-brand-700">
                 {t({ en: "Start the guided demo", bn: "গাইডেড ডেমো শুরু করুন" })} →
               </Link>
@@ -198,9 +206,9 @@ export function Landing() {
           {/* Hero preview card */}
           <div className="relative">
             <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-crust/30 via-brand-100 to-transparent blur-2xl" />
-            <span className="sticker bg-crust text-ink -right-2 -top-5" style={{ "--r": "5deg" } as CSSProperties}>{t({ en: "+Tk 110 revenue", bn: "+৳১১০ আয়" })}</span>
+            <span className="sticker bg-crust text-ink -right-2 -top-5 sm:-top-6" style={{ "--r": "5deg" } as CSSProperties}>{t({ en: "+Tk 110 revenue", bn: "+৳১১০ আয়" })}</span>
             <span className="sticker bg-tomato text-white -bottom-4 -left-3" style={{ "--r": "-5deg" } as CSSProperties}>{t({ en: "0 pieces wasted", bn: "০টি নষ্ট" })}</span>
-            <div className="rounded-3xl border border-hairline bg-white p-5 shadow-xl">
+            <div className="rounded-3xl border border-hairline bg-white px-5 pb-7 pt-8 shadow-xl">
               <div className="flex items-center justify-between text-xs text-muted">
                 <span>{t(ui.shop)}</span>
                 <span>🕒 {t({ en: "3:00 PM", bn: "বিকাল ৩:০০" })}</span>
@@ -221,6 +229,10 @@ export function Landing() {
                 <p lang="bn" className="mt-1 text-sm leading-relaxed">
                   আজ সাধারণ বৃহস্পতিবারের চেয়ে ৪০% কম বিক্রি হয়েছে, আর এই পেস্ট্রির মেয়াদ আজ রাতেই শেষ।
                 </p>
+                {/* The owner always reads the reason in Bangla; English visitors get a translation, as in the app. */}
+                {lang === "en" && (
+                  <p className="mt-1 text-xs italic text-muted">Sales are 40% below a normal Thursday and this pastry expires tonight.</p>
+                )}
                 <p className="mt-2 text-xs font-semibold text-good-text">
                   {t({ en: "+Tk 110 revenue · 0 pieces wasted (expected)", bn: "+৳১১০ আয় · ০টি নষ্ট (সম্ভাব্য)" })}
                 </p>
@@ -496,7 +508,7 @@ export function Landing() {
             { name: "Chain", price: { en: "Tk 900 / outlet / month", bn: "৳৯০০ / শাখা / মাস" }, who: { en: "Multi-outlet dashboard, central production planning, POS integration", bn: "বহু-শাখা ড্যাশবোর্ড, কেন্দ্রীয় উৎপাদন পরিকল্পনা, POS সংযোগ" } },
             { name: "Impact report", price: { en: "Add-on, per report", bn: "অ্যাড-অন, প্রতি রিপোর্ট" }, who: { en: "Verified waste-reduction figures for chains with sustainability goals", bn: "টেকসই লক্ষ্যওয়ালা চেইনের জন্য যাচাই করা অপচয়-হ্রাসের হিসাব" } },
           ].map((tier) => (
-            <div key={tier.name} className={`card p-5 ${tier.highlight ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-hairline"}`}>
+            <div key={tier.name} className={`card p-5 ${tier.highlight ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : ""}`}>
               <p className="text-sm font-semibold text-muted">{tier.name}</p>
               <p className="mt-1 text-xl font-bold">{t(tier.price)}</p>
               <p className="mt-2 text-sm text-ink/75">{t(tier.who)}</p>
@@ -556,12 +568,12 @@ export function Landing() {
       >
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           {[
-            { v: 16, suf: { en: " kg", bn: " কেজি" }, pre: { en: "", bn: "" }, label: { en: "food saved in one sample week", bn: "এক নমুনা সপ্তাহে বাঁচানো খাবার" } },
-            { v: 3360, suf: { en: "", bn: "" }, pre: { en: "Tk ", bn: "৳" }, label: { en: "recovered in the same week", bn: "একই সপ্তাহে ফেরত আসা টাকা" } },
-            { v: 30, suf: { en: "%", bn: "%" }, pre: { en: "−", bn: "−" }, label: { en: "less waste at one outlet", bn: "একটি আউটলেটে কম অপচয়" } },
+            { v: weekTotals.savedKg, dec: weekTotals.savedKg % 1 ? 1 : 0, suf: { en: " kg", bn: " কেজি" }, pre: { en: "", bn: "" }, label: { en: "food saved in one sample week", bn: "এক নমুনা সপ্তাহে বাঁচানো খাবার" } },
+            { v: weekTotals.recovered, dec: 0, suf: { en: "", bn: "" }, pre: { en: "Tk ", bn: "৳" }, label: { en: "recovered in the same week", bn: "একই সপ্তাহে ফেরত আসা টাকা" } },
+            { v: weekTotals.cutPct, dec: 0, suf: { en: "%", bn: "%" }, pre: { en: "−", bn: "−" }, label: { en: "less waste at one outlet", bn: "একটি আউটলেটে কম অপচয়" } },
           ].map((x) => (
             <div key={x.label.en} className="card bg-brand-700 p-5 text-white">
-              <p className="display-h text-5xl text-crust"><CountUp value={x.v} pre={t(x.pre)} suf={t(x.suf)} /></p>
+              <p className="display-h text-5xl text-crust"><CountUp value={x.v} decimals={x.dec} pre={t(x.pre)} suf={t(x.suf)} /></p>
               <p className="mt-2 text-sm text-white/85">{t(x.label)}</p>
             </div>
           ))}
@@ -605,7 +617,7 @@ export function Landing() {
             { date: { en: "16–20 Dec", bn: "১৬–২০ ডিসেম্বর" }, title: { en: "Build: polish", bn: "বিল্ড: পরিপূর্ণতা" }, body: { en: "Backtest, Bangla explanations, BD calendar & weather, Rescue, pilot fine-tune, replay mode.", bn: "ব্যাকটেস্ট, বাংলা ব্যাখ্যা, দেশি ক্যালেন্ডার ও আবহাওয়া, শেষ বেলা, পাইলট ফাইন-টিউন, রিপ্লে মোড।" } },
             { date: { en: "21 Dec", bn: "২১ ডিসেম্বর" }, title: { en: "Demo Day", bn: "ডেমো ডে" }, body: { en: "Live replay of a real pilot day, backtest results and kg saved.", bn: "আসল পাইলট দিনের লাইভ রিপ্লে, ব্যাকটেস্টের ফল ও বাঁচানো কেজি।" } },
           ].map((s) => (
-            <li key={s.date.en} className={`card p-5 ${s.done ? "border-brand-600 bg-brand-50" : "border-hairline"}`}>
+            <li key={s.date.en} className={`card p-5 ${s.done ? "border-brand-600 bg-brand-50" : ""}`}>
               <p className="text-xs font-semibold text-brand-700">{t(s.date)}{s.done ? " · ✓" : ""}</p>
               <p className="mt-1 font-bold">{t(s.title)}</p>
               <p className="mt-2 text-sm text-ink/75">{t(s.body)}</p>
@@ -631,20 +643,9 @@ export function Landing() {
       </section>
 
       <footer className="overflow-hidden border-t border-hairline px-5 pt-8 text-sm text-muted">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <Logo />
-            <p className="mt-2 max-w-xl text-xs">
-              {t({
-                en: "Round 1 static frontend mockup for the Aethermind 2026 National Innovation Challenge (BUCC, BRAC University). All numbers are sample data. \"Mitali Bakery & Sweets\" is fictional.",
-                bn: "Aethermind 2026 ন্যাশনাল ইনোভেশন চ্যালেঞ্জ (BUCC, ব্র্যাক বিশ্ববিদ্যালয়)-এর রাউন্ড ১ স্ট্যাটিক ফ্রন্টএন্ড মকআপ। সব সংখ্যা নমুনা ডেটা। \"মিতালী বেকারি অ্যান্ড সুইটস\" কাল্পনিক।",
-              })}
-            </p>
-          </div>
-          <div className="flex gap-4 text-xs">
-            <a href={REPO} className="hover:text-ink" target="_blank" rel="noreferrer">GitHub</a>
-            <span>MIT License</span>
-          </div>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <Logo />
+          <a href={REPO} className="text-xs hover:text-ink" target="_blank" rel="noreferrer">GitHub</a>
         </div>
         <p aria-hidden className="display-h mt-6 select-none text-center text-[19vw] leading-[0.8] text-brand-700/10">{t(ui.brand)}</p>
       </footer>

@@ -41,52 +41,71 @@ export default function SetupPage() {
       />
 
       {/* stepper */}
-      <ol className="mb-4 grid grid-cols-3 gap-2 text-center text-[11px] leading-tight">
-        {stepTitles.map((s, i) => (
-          <li key={s.en}>
-            <button
-              type="button"
-              onClick={() => setStep(Math.min(i, step))}
-              className={`h-full w-full rounded-lg px-1 py-1.5 font-semibold ${
-                i === step ? "bg-brand-600 text-white" : i < step ? "bg-brand-100 text-brand-700" : "bg-white text-muted"
-              }`}
-            >
-              {num(i + 1, lang)}. {t(s)}
-            </button>
-          </li>
-        ))}
+      <ol className="mb-4 grid grid-cols-3 gap-2 text-[13px] leading-tight">
+        {stepTitles.map((s, i) => {
+          const done = i < step;
+          const on = i === step;
+          return (
+            <li key={s.en}>
+              <button
+                type="button"
+                onClick={() => setStep(Math.min(i, step))}
+                aria-current={on ? "step" : undefined}
+                className={`flex h-full w-full items-center gap-2 rounded-xl border px-2 py-1.5 text-left font-semibold transition @min-[500px]:px-2.5 ${
+                  on
+                    ? "border-brand-700 bg-brand-700 text-white shadow-md"
+                    : done
+                      ? "border-brand-100 bg-brand-50 text-brand-700"
+                      : "border-hairline bg-white text-muted"
+                }`}
+              >
+                <span
+                  aria-hidden
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${
+                    on ? "bg-crust text-ink" : done ? "bg-brand-600 text-white" : "bg-cream text-muted"
+                  }`}
+                >
+                  {done ? "✓" : num(i + 1, lang)}
+                </span>
+                <span className="min-w-0">{t(s)}</span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
 
       {step === 0 && (
         <div className="space-y-2">
           <p className="text-sm font-semibold">{t({ en: "What kind of shop is it?", bn: "কী ধরনের দোকান?" })}</p>
+          <div className="grid gap-2 @min-[600px]:grid-cols-2">
           {shopTypes.map((s) => (
             <button
               key={s.key}
               type="button"
               onClick={() => demo.set("shopType", s.key)}
               aria-pressed={demo.shopType === s.key}
-              className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left ${
+              className={`pick flex w-full items-center gap-3 rounded-2xl border p-3 pr-9 text-left ${
                 demo.shopType === s.key ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-hairline bg-white"
               }`}
             >
-              <span className="text-2xl" aria-hidden>{s.icon}</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream text-xl" aria-hidden>{s.icon}</span>
               <span>
-                <span className="block font-semibold">{t(s.title)}</span>
+                <span className="block font-semibold leading-snug">{t(s.title)}</span>
                 <span className="text-xs text-muted">{t(s.sub)}</span>
               </span>
             </button>
           ))}
+          </div>
           <label className="mt-3 block text-sm">
             <span className="font-semibold">{t({ en: "Shop name", bn: "দোকানের নাম" })}</span>
             <input
               defaultValue={t({ en: "Mitali Bakery & Sweets", bn: "মিতালী বেকারি অ্যান্ড সুইটস" })}
-              className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2"
+              className="mt-1 w-full rounded-xl border border-hairline bg-white px-3 py-2.5"
             />
           </label>
           <label className="block text-sm">
             <span className="font-semibold">{t({ en: "Area", bn: "এলাকা" })}</span>
-            <input defaultValue={t({ en: "Mirpur 10, Dhaka", bn: "মিরপুর ১০, ঢাকা" })} className="mt-1 w-full rounded-lg border border-hairline bg-white px-3 py-2" />
+            <input defaultValue={t({ en: "Mirpur 10, Dhaka", bn: "মিরপুর ১০, ঢাকা" })} className="mt-1 w-full rounded-xl border border-hairline bg-white px-3 py-2.5" />
           </label>
         </div>
       )}
@@ -101,7 +120,7 @@ export default function SetupPage() {
           </p>
           <Card className="overflow-hidden p-0!">
             <table className="w-full text-left text-sm">
-              <thead className="bg-cream text-[11px] text-muted">
+              <thead className="bg-cream text-xs text-muted">
                 <tr>
                   <th className="px-3 py-2 font-medium">{t({ en: "Item", bn: "আইটেম" })}</th>
                   <th className="px-1 py-2 font-medium">{t({ en: "Price", bn: "দাম" })}</th>
@@ -124,7 +143,7 @@ export default function SetupPage() {
           <button type="button" disabled className="mt-2 w-full cursor-not-allowed rounded-lg border border-dashed border-hairline py-2 text-sm text-muted">
             + {t({ en: "Add item", bn: "আইটেম যোগ করুন" })}
           </button>
-          <p className="mt-2 text-[11px] text-muted">
+          <p className="mt-2 text-xs text-muted">
             {t({
               en: "Why cost matters: if an item is cheap to make and sells at a high margin, SheshBela suggests making a little more; if not, a little less.",
               bn: "খরচ কেন লাগে: কম খরচে বেশি লাভের আইটেম একটু বেশি বানাতে বলে, আর উল্টোটা হলে একটু কম।",
@@ -142,13 +161,13 @@ export default function SetupPage() {
               type="button"
               onClick={() => setSource(s.key)}
               aria-pressed={source === s.key}
-              className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left ${
+              className={`pick flex w-full items-center gap-3 rounded-2xl border p-3 pr-9 text-left ${
                 source === s.key ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-hairline bg-white"
               }`}
             >
-              <span className="text-2xl" aria-hidden>{s.icon}</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cream text-xl" aria-hidden>{s.icon}</span>
               <span>
-                <span className="block font-semibold">{t(s.title)}</span>
+                <span className="block font-semibold leading-snug">{t(s.title)}</span>
                 <span className="text-xs text-muted">{t(s.sub)}</span>
               </span>
             </button>
@@ -161,7 +180,7 @@ export default function SetupPage() {
                 type="button"
                 onClick={() => setLang(l)}
                 aria-pressed={lang === l}
-                className={`rounded-xl border py-2 font-semibold ${lang === l ? "border-brand-600 bg-brand-50 text-brand-700" : "border-hairline bg-white"}`}
+                className={`pick rounded-xl border py-2 font-semibold ${lang === l ? "border-brand-600 bg-brand-50 text-brand-700" : "border-hairline bg-white"}`}
               >
                 {l === "bn" ? "বাংলা" : "English"}
               </button>
@@ -194,7 +213,7 @@ export default function SetupPage() {
       {step < 3 && (
         <div className="mt-4 flex gap-2">
           {step > 0 && (
-            <button type="button" onClick={() => setStep(step - 1)} className="rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium">
+            <button type="button" onClick={() => setStep(step - 1)} className="rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium hover:bg-cream">
               ← {t({ en: "Back", bn: "পেছনে" })}
             </button>
           )}
@@ -204,7 +223,7 @@ export default function SetupPage() {
               if (step === 2) demo.set("setupDone", true);
               setStep(step + 1);
             }}
-            className="flex-1 rounded-xl bg-brand-700 py-3 text-sm font-semibold text-white hover:bg-brand-900"
+            className="flex-1 rounded-xl bg-brand-700 py-3 text-sm font-semibold text-white transition hover:bg-brand-900"
           >
             {step === 2 ? t({ en: "Finish setup", bn: "সেটআপ শেষ করুন" }) : t({ en: "Continue", bn: "এগিয়ে যান" })}
           </button>

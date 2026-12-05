@@ -68,7 +68,8 @@ input[type="range"] {
 }
 
 /* ---------- Book flip (src/components/BookFlip.tsx): minimal, one idea per page ---------- */
-.bk-outer { height: 560vh; }
+/* Scroll length of the book: about 65vh of scrolling per page turn (50vh on phones). */
+.bk-outer { height: 360vh; }
 .bk-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem; padding: 4.5rem 1rem 1.25rem; }
 .bk-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-muted); }
 .bk-wrap { container-type: inline-size; width: min(94vw, 980px, calc((100svh - 14rem) * 1.5)); }
@@ -91,17 +92,24 @@ input[type="range"] {
 .bk-h { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 4.6cqw, 3.6rem); line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
 .bk-cover-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 6.4cqw, 4.6rem); line-height: 0.95; letter-spacing: -0.045em; color: var(--color-crust); text-wrap: balance; }
 html[lang="bn"] .bk-h, html[lang="bn"] .bk-cover-title, html[lang="bn"] .bk-big { letter-spacing: 0; line-height: 1.2; }
+/* Wide tracking pulls Bangla conjuncts apart, so labels and tags drop it in Bangla. */
+html[lang="bn"] .bk-label, html[lang="bn"] .bk-tag { letter-spacing: 0.02em; }
 .bk-cta { display: inline-block; margin-top: 1.1em; border-radius: 999px; background: var(--color-ink); color: #fff4da; padding: 0.8em 1.4em; font-weight: 600; font-size: 0.95em; transition: transform 0.25s ease; }
 .bk-cta:hover { transform: translateX(4px); }
 .bk-btn { width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--color-ink); color: #fff; font-weight: 700; }
 .bk-btn:disabled { opacity: 0.25; cursor: default; }
-.bk-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #cfc8b8; transition: width 0.3s ease, background-color 0.3s ease; }
+.bk-dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #cfc8b8; transition: width 0.3s ease, background-color 0.3s ease; }
 .bk-dot.is-on { width: 1.8rem; background: var(--color-ink); }
+/* Bigger touch area than the visible dot (about 44px tall). */
+.bk-dot::after { content: ""; position: absolute; inset: -1.125rem -0.25rem; }
 @media (max-width: 700px) {
+  /* The book is centred in a full screen; pull it up so there is no big blank gap under the ribbon. */
+  .bk-outer { height: 300vh; margin-top: calc(-1 * clamp(0px, (100svh - 42rem) / 2, 5rem)); }
   .bk-wrap { width: min(92vw, calc((100svh - 14rem) * 0.8)); }
   .bk { aspect-ratio: 4 / 5; }
-  .bk-in { padding: 8cqw 6cqw; font-size: clamp(11px, 3.2cqw, 15px); }
-  .bk-big { font-size: clamp(3rem, 24cqw, 6rem); }
+  .bk-in { padding: 8cqw 5cqw; font-size: clamp(11px, 3.2cqw, 15px); }
+  .bk-big { font-size: clamp(2.6rem, 16cqw, 6rem); }
+  .bk-cta { white-space: nowrap; padding: 0.9em 0.8em; font-size: 0.85em; }
   .bk-h { font-size: clamp(1.2rem, 7.4cqw, 2rem); }
   .bk-cover-title { font-size: clamp(1.4rem, 9cqw, 2.6rem); }
 }
@@ -132,22 +140,68 @@ html[lang="bn"] .display-h { line-height: 1.3; letter-spacing: 0; }
 body { overflow-x: clip; }
 
 /* ---------- Stage 2: cards, dots ---------- */
-.card { border: 2px solid var(--color-ink); border-radius: 1.25rem; box-shadow: 4px 4px 0 var(--color-ink); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
-@media (hover: hover) and (pointer: fine) { .card:hover { transform: translate(-2px, -3px) rotate(-0.4deg); box-shadow: 7px 8px 0 var(--color-ink); } }
+/* In the components layer so utilities can still change it (e.g. border-brand-600 on a highlighted card). */
+@layer components {
+  .card { border: 2px solid var(--color-ink); border-radius: 1.25rem; box-shadow: 4px 4px 0 var(--color-ink); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
+  @media (hover: hover) and (pointer: fine) { .card:hover { transform: translate(-2px, -3px) rotate(-0.4deg); box-shadow: 7px 8px 0 var(--color-ink); } }
+}
 .dots { background-image: radial-gradient(rgba(25, 25, 25, 0.09) 1px, transparent 1px); background-size: 22px 22px; }
 @media print { .card { box-shadow: none; } }
 
 /* ---------- Stage 3: demo app ---------- */
+/* Demo app: focus rings and choice cards. */
+/* Sidebar: a light panel (a dark neutral one in dark mode). On hover a green fill wipes in from the left
+   and slides back out to the left when the pointer leaves; the current screen keeps the fill. */
+.side { --side-bg: #eef3f0; --side-ink: #26332d; --side-strong: #10261d; --side-muted: #5b6a62; --side-line: #d9e3dd; --side-fill: var(--color-brand-600); background: var(--side-bg); color: var(--side-strong); border-right: 1px solid var(--side-line); }
+html[data-demo-theme="dark"] .demo-ui .side { --side-bg: #121916; --side-ink: #c5d0ca; --side-strong: #e6ece8; --side-muted: #8b9991; --side-line: #26312c; }
+.side-title, .side-num { color: var(--side-muted); }
+.side-num { transition: color 0.35s ease, opacity 0.2s ease; }
+.side-rule { background: var(--side-line); }
+.side-btn { color: var(--side-muted); transition: color 0.2s ease, background-color 0.2s ease; }
+.side-btn:hover { color: var(--side-strong); background: var(--side-line); }
+.side-link { position: relative; isolation: isolate; color: var(--side-ink); transition: color 0.35s ease 0.1s; }
+/* Leaving: the fill glides back to the left. */
+.side-link::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--side-fill); transform: scaleX(0); transform-origin: left center; transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1); will-change: transform; }
+.side-link[aria-current="page"]::before { transform: scaleX(1); }
+.side-link[aria-current="page"] { color: #fff; }
+.side-link[aria-current="page"] .side-num { color: rgba(255, 255, 255, 0.8); }
+@media (hover: hover) and (pointer: fine) {
+  /* Entering: a quick start that eases gently into place. */
+  .side-link:hover::before { transform: scaleX(1); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  .side-link:hover { color: #fff; transition: color 0.25s ease 0.04s; }
+  .side-link:hover .side-num { color: rgba(255, 255, 255, 0.8); }
+}
+@media (prefers-reduced-motion: reduce) { .side-link, .side-link::before, .side-link:hover, .side-link:hover::before, .side-num { transition: none; } }
+.demo-ui input:not([type="range"]), .demo-ui select { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.demo-ui input:not([type="range"]):focus, .demo-ui select:focus { outline: none; border-color: var(--color-brand-600); box-shadow: 0 0 0 3px rgba(19, 138, 94, 0.18); }
+.demo-ui button:focus-visible, .demo-ui a:focus-visible { outline: 3px solid rgba(19, 138, 94, 0.45); outline-offset: 2px; }
+/* Pressed choice buttons (shop type, sales source …) get a check in the corner. */
+.pick { position: relative; transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease; }
+@media (hover: hover) and (pointer: fine) { .pick:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(25, 25, 25, 0.35); } }
+.pick[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 0.6rem; right: 0.6rem; width: 1.4rem; height: 1.4rem; border-radius: 999px; display: grid; place-items: center; background: var(--color-brand-600); color: #fff; font-size: 0.75rem; font-weight: 700; }
+/* Speaking indicator for the read-aloud button. */
+.speaking { animation: speak-pulse 1s ease-in-out infinite; }
+@keyframes speak-pulse { 50% { box-shadow: 0 0 0 6px rgba(19, 138, 94, 0.15); } }
+@media (prefers-reduced-motion: reduce) { .speaking { animation: none; } }
 /* In the components layer so a status border colour (border-crit …) still wins. */
 @layer components {
-  .card-soft { border-width: 1.5px; border-style: solid; border-color: rgba(25, 25, 25, 0.85); border-radius: 1rem; box-shadow: 2px 2px 0 var(--color-ink); }
+  /* Cards inside the phone: soft, like a real app (the bold ink style stays on the overview page). */
+  .card-soft { border-width: 1px; border-style: solid; border-color: rgba(25, 25, 25, 0.08); border-radius: 1rem; box-shadow: 0 1px 2px rgba(25, 25, 25, 0.04), 0 8px 20px -12px rgba(25, 25, 25, 0.18); }
+  /* Scrolls, but shows no scrollbar (the phone screen and the guide panel). */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 .screen-in { animation: screen-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .screen-in { animation: none; } }
 
 /* ---------- Logo reveal intro ---------- */
-.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; }
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; animation: intro-gone 0s linear 2.5s forwards; }
+/* Even before (or without) JavaScript, the finished intro stops covering the page. */
+@keyframes intro-gone { to { visibility: hidden; } }
+/* Already played in this tab, or reduced motion: no intro, hero shows at once (set in src/app/layout.tsx). */
+html[data-intro="off"] .intro { display: none; }
+html[data-intro="off"] .hero-rise { animation: none; }
 .intro-half { position: absolute; left: 0; width: 100%; height: 50.2%; background: var(--color-brand-700); }
 .intro-top { top: 0; border-bottom: 3px solid var(--color-crust); animation: split-up 0.85s cubic-bezier(0.76, 0, 0.24, 1) 1.65s forwards; }
 .intro-bot { bottom: 0; background: var(--color-brand-900); animation: split-down 0.85s cubic-bezier(0.76, 0, 0.24, 1) 1.65s forwards; }
@@ -164,3 +218,125 @@ body { overflow-x: clip; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } .hero-rise { animation: none; } }
 @media print { .intro { display: none; } }
+
+/* ---------- Demo motion: lists, meters and charts (demo screens only) ---------- */
+.demo-stagger > * { animation: screen-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.demo-stagger > :nth-child(2) { animation-delay: 50ms; }
+.demo-stagger > :nth-child(3) { animation-delay: 100ms; }
+.demo-stagger > :nth-child(4) { animation-delay: 150ms; }
+.demo-stagger > :nth-child(5) { animation-delay: 200ms; }
+.demo-stagger > :nth-child(6) { animation-delay: 250ms; }
+.demo-stagger > :nth-child(n + 7) { animation-delay: 300ms; }
+.demo-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+@media (hover: hover) and (pointer: fine) { .demo-lift:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -16px rgba(25, 25, 25, 0.3); } }
+.demo-grow { transform-origin: left center; animation: grow-x 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+
+/* Charts: collapsed while data-play="off", then they draw themselves (src/components/motion.ts). */
+.viz-up, .viz-x, .viz-x-r { transform-box: fill-box; transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.viz-up { transform-origin: bottom; }
+.viz-x { transform-origin: left; }
+.viz-x-r { transform-origin: right; }
+.viz-fade { transition: opacity 0.5s ease; }
+.viz-draw { clip-path: inset(-8px); transition: clip-path 1.4s ease-in-out; }
+.viz-morph { transition: d 0.45s cubic-bezier(0.16, 1, 0.3, 1), fill 0.2s ease; }
+[data-play="off"] .viz-up { transform: scaleY(0); }
+[data-play="off"] .viz-x, [data-play="off"] .viz-x-r { transform: scaleX(0); }
+[data-play="off"] .viz-fade { opacity: 0; }
+[data-play="off"] .viz-draw { clip-path: inset(-8px 100% -8px -8px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-stagger > *, .demo-grow { animation: none; }
+  .demo-lift, .viz-up, .viz-x, .viz-x-r, .viz-fade, .viz-draw, .viz-morph { transition: none; }
+  [data-play="off"] .viz-up, [data-play="off"] .viz-x, [data-play="off"] .viz-x-r { transform: none; }
+  [data-play="off"] .viz-fade { opacity: 1; }
+  [data-play="off"] .viz-draw { clip-path: none; }
+}
+@media print {
+  [data-play="off"] .viz-up, [data-play="off"] .viz-x, [data-play="off"] .viz-x-r { transform: none; }
+  [data-play="off"] .viz-fade { opacity: 1; }
+  [data-play="off"] .viz-draw { clip-path: none; }
+}
+
+/* ---------- Dark mode (toggle in the homepage and demo headers; .site-ui = homepage, .demo-ui = demo) ---------- */
+/* Unlayered rules, so they win over Tailwind's colour utilities inside the demo. */
+html[data-demo-theme="dark"] body:has(:is(.demo-ui, .site-ui)) { background: #0e1411; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) {
+  --d-page: #0e1411; --d-surface: #161e1a; --d-surface-2: #1e2823; --d-ink: #e6ece8; --d-muted: #9ca8a1; --d-line: #2c3631;
+  color-scheme: dark; background-color: var(--d-page); color: var(--d-ink);
+}
+html[data-demo-theme="dark"] :is(.demo-ui.dots, .site-ui .dots) { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) :is(.bg-white, .bg-cream) { background-color: var(--d-surface); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .card-soft .bg-cream, html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .card-soft.bg-cream { background-color: var(--d-surface-2); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-white\/90 { background-color: rgba(22, 30, 26, 0.9); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-white\/95 { background-color: rgba(22, 30, 26, 0.95); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-cream\/60 { background-color: rgba(30, 40, 35, 0.6); }
+@media (min-width: 64rem) { html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .lg\:bg-transparent { background-color: transparent; } }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) :is(.hover\:bg-cream, .hover\:bg-white, .hover\:bg-cream\/60, .hover\:bg-brand-50):hover { background-color: var(--d-surface-2); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .hover\:text-ink:hover { color: var(--d-ink); }
+
+/* Text (kept dark on the yellow crust surfaces) */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-ink:not(.bg-crust, .bg-crust *, .bg-crust\/90 *) { color: var(--d-ink); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) :is(.text-ink\/80, .text-ink\/75, .text-ink\/70):not(.bg-crust *, .bg-crust\/90 *) { color: rgba(230, 236, 232, 0.8); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-muted { color: var(--d-muted); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-muted\/50 { color: rgba(156, 168, 161, 0.5); }
+
+/* Lines */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .border-hairline { border-color: var(--d-line); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .divide-hairline > :not(:last-child) { border-color: var(--d-line); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-hairline { background-color: var(--d-line); }
+/* In the components layer, so a card's own border colour (border-brand-600 …) still wins. */
+@layer components { html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .card-soft { border-color: rgba(255, 255, 255, 0.07); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -14px rgba(0, 0, 0, 0.7); } }
+
+/* Brand tints */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-brand-50 { background-color: rgba(19, 138, 94, 0.17); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-brand-100 { background-color: rgba(19, 138, 94, 0.3); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .border-brand-100 { border-color: rgba(19, 138, 94, 0.35); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-brand-600 { color: #4cc794; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-brand-700 { color: #5cd39f; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-brand-900 { color: #bdeed9; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-ink { background-color: #3a4a42; }
+/* Yellow surfaces keep dark text. */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) :is(.bg-crust, .bg-crust\/90) { color: var(--color-ink); }
+/* Buttons with white text on a white-ish tint stay readable. */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-white.text-brand-700 { color: #5cd39f; }
+
+/* Risk status */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-crit-bg { background-color: rgba(220, 60, 61, 0.17); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-crit-text { color: #ff9090; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .bg-warn-bg { background-color: rgba(251, 179, 21, 0.14); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-warn-text { color: #ffd36b; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) :is(.bg-good-bg, .bg-good-bg\/60) { background-color: rgba(10, 172, 35, 0.16); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .border-good-bg { border-color: rgba(10, 172, 35, 0.3); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) .text-good-text { color: #74e08c; }
+
+/* Charts (SVG colours are attributes; CSS fill/stroke override them) */
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [fill="#191919"] { fill: var(--d-ink); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [fill="#666666"] { fill: var(--d-muted); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [stroke="#e7e7e7"] { stroke: var(--d-line); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [stroke="#c2c2c2"] { stroke: #4a5650; }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [stroke="#666666"] { stroke: var(--d-muted); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [stroke="#fff"] { stroke: var(--d-surface); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [fill="#f4f4f4"] { fill: var(--d-surface-2); }
+html[data-demo-theme="dark"] :is(.demo-ui, .site-ui) svg [fill="#cdd5df"] { fill: #3d4a44; }
+
+/* Homepage only */
+html[data-demo-theme="dark"] .site-ui { --color-muted: #9ca8a1; }
+html[data-demo-theme="dark"] .site-ui.bg-cream, html[data-demo-theme="dark"] .site-ui .bg-cream { background-color: var(--d-page); }
+html[data-demo-theme="dark"] .site-ui .card .bg-cream { background-color: var(--d-surface-2); }
+html[data-demo-theme="dark"] .site-ui .bg-cream\/90 { background-color: rgba(14, 20, 17, 0.9); }
+html[data-demo-theme="dark"] .site-ui .border-hairline\/80 { border-color: var(--d-line); }
+html[data-demo-theme="dark"] .site-ui .hover\:bg-white\/70:hover { background-color: var(--d-surface-2); }
+html[data-demo-theme="dark"] .site-ui .border-ink { border-color: #3d4a44; }
+html[data-demo-theme="dark"] .site-ui .border-ink\/15 { border-color: rgba(255, 255, 255, 0.12); }
+html[data-demo-theme="dark"] .site-ui .bg-brand-100\/60 { background-color: rgba(19, 138, 94, 0.22); }
+html[data-demo-theme="dark"] .site-ui .shadow-\[8px_8px_0_\#191919\] { box-shadow: 8px 8px 0 #000; }
+/* Bold ink cards: a dark border and a black offset shadow (own border colours still win). */
+@layer components {
+  html[data-demo-theme="dark"] .site-ui .card { border-color: #3d4a44; box-shadow: 4px 4px 0 #000; }
+  @media (hover: hover) and (pointer: fine) { html[data-demo-theme="dark"] .site-ui .card:hover { box-shadow: 7px 8px 0 #000; } }
+}
+/* The flip book stays paper-coloured; only its controls change. */
+html[data-demo-theme="dark"] .site-ui .bk-btn { background: #3a4a42; }
+html[data-demo-theme="dark"] .site-ui .bk-dot { background: #3a4a42; }
+html[data-demo-theme="dark"] .site-ui .bk-dot.is-on { background: var(--d-ink); }

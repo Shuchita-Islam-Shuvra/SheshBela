@@ -587,6 +587,18 @@ export const week = {
   recovered: [520, 430, 460, 480, 610, 510, 350],
 };
 
+/** Totals of the sample week (the overview page shows these). */
+export const weekTotals = (() => {
+  const add = (a: number[]) => a.reduce((s, v) => s + v, 0);
+  const before = add(week.wasteBefore);
+  const saved = before - add(week.wasteWith);
+  return {
+    savedKg: Math.round(saved * 10) / 10,
+    cutPct: Math.round((saved / before) * 100),
+    recovered: add(week.recovered),
+  };
+})();
+
 export const moduleBreakdown: { key: "plan" | "price" | "rescue"; label: Text; kg: number }[] = [
   { key: "plan", label: { en: "Plan: less over-production", bn: "পরিকল্পনা: কম অতিরিক্ত উৎপাদন" }, kg: 9.4 },
   { key: "price", label: { en: "Price: sold with a discount", bn: "দাম: ছাড়ে বিক্রি" }, kg: 4.2 },

@@ -57,6 +57,8 @@ export function SmoothScroll() {
     };
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || insideScroller(e.target as Element)) return;
+      // Scroll is locked (the intro is playing): let the lock hold.
+      if (document.documentElement.style.overflow === "hidden") return;
       e.preventDefault();
       const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
       target = clamp(target + dy);

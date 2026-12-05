@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ModuleBar, WeeklyWasteChart } from "@/components/charts";
+import { AcceptedMeter, ForecastError, ModuleBar, RecoveredChart, WeeklyWasteChart } from "@/components/charts";
+import { CountUp } from "@/components/CountUp";
 import { useDemo } from "@/components/DemoState";
 import { Card, SectionTitle } from "@/components/ui";
-import { accuracy, details, itemById, items, proFee, rescue, scenarioFor, week } from "@/lib/data";
+import { details, itemById, items, proFee, rescue, scenarioFor, week } from "@/lib/data";
 import { kg, money, num, pct } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
 const sum = (a: number[]) => a.reduce((s, v) => s + v, 0);
+
+/** Conversion factors for the "what that means" card. */
+const MEAL_KG = 0.42; // WRAP: average meal ≈ 420 g of food
+const CO2E_PER_KG = 2.5; // FAO (2013): ≈ 2.5 kg CO2e per kg of food wasted, global average
+const CAR_KG_PER_KM = 0.17; // average petrol car, kg CO2e per km
 
 /** Adds up what the owner did in this demo session (sample numbers only). */
 function TodayCard() {
@@ -85,11 +91,11 @@ function TodayCard() {
         <div className="mt-2 grid grid-cols-2 gap-3">
           <div>
             <p className="text-3xl font-bold text-brand-700">{kg(totalKg, lang)}</p>
-            <p className="text-[11px] text-muted">{t({ en: "food kept out of the bin", bn: "খাবার ফেলে দেওয়া থেকে বাঁচল" })}</p>
+            <p className="text-xs text-muted">{t({ en: "food kept out of the bin", bn: "খাবার ফেলে দেওয়া থেকে বাঁচল" })}</p>
           </div>
           <div>
             <p className="text-3xl font-bold">{money(Math.round(totalTk), lang)}</p>
-            <p className="text-[11px] text-muted">{t({ en: "saved or recovered", bn: "বাঁচল বা ফেরত এলো" })}</p>
+            <p className="text-xs text-muted">{t({ en: "saved or recovered", bn: "বাঁচল বা ফেরত এলো" })}</p>
           </div>
         </div>
       )}
@@ -132,14 +138,18 @@ export default function ImpactPage() {
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Card className="bg-brand-700 text-white">
           <p className="text-xs text-white/75">{t({ en: "Food saved", bn: "খাবার বাঁচল" })}</p>
-          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">{kg(saved, lang)}</p>
+          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">
+            <CountUp value={saved} decimals={1} suf={t({ en: " kg", bn: " কেজি" })} />
+          </p>
           <p className="mt-1 text-xs text-white/85">
             ▼ {pct(cut, lang)} {t({ en: "less waste", bn: "কম অপচয়" })}
           </p>
         </Card>
         <Card className="bg-crust/90">
           <p className="text-xs text-ink/70">{t({ en: "Taka recovered", bn: "টাকা ফেরত এলো" })}</p>
-          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">{money(recovered, lang)}</p>
+          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">
+            <CountUp value={recovered} pre={t({ en: "Tk ", bn: "৳" })} />
+          </p>
           <p className="mt-1 text-xs text-ink/80">
             ≈ {money(monthly, lang)} {t({ en: "/ month", bn: "/ মাস" })}
           </p>
@@ -153,37 +163,53 @@ export default function ImpactPage() {
         })}
       </Card>
 
+      {/* What the monthly kilograms mean, with published conversion factors. */}
       <Card className="mb-4">
-        <WeeklyWasteChart />
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+          {t({ en: "What that means, every month", bn: "এর মানে, প্রতি মাসে" })}
+        </p>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          {[
+            { icon: "🍽️", value: num(Math.round(monthlyKg / MEAL_KG), lang), label: { en: "meals' worth of food", bn: "বেলার খাবারের সমান" } },
+            { icon: "🌍", value: kg(monthlyKg * CO2E_PER_KG, lang), label: { en: "CO₂e not emitted", bn: "CO₂e নির্গমন এড়ানো" } },
+            { icon: "🚗", value: `${num(Math.round((monthlyKg * CO2E_PER_KG) / CAR_KG_PER_KM), lang)} ${t({ en: "km", bn: "কিমি" })}`, label: { en: "of car driving avoided", bn: "গাড়ি চালানোর সমান" } },
+          ].map((x) => (
+            <div key={x.label.en} className="rounded-xl bg-cream px-1 py-3">
+              <p className="text-2xl" aria-hidden>{x.icon}</p>
+              <p className="mt-1 whitespace-nowrap font-bold @min-[400px]:text-lg">{x.value}</p>
+              <p className="text-xs leading-snug text-muted">{t(x.label)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          {t({
+            en: "Estimates: 1 meal ≈ 0.42 kg of food (WRAP); ≈ 2.5 kg CO₂e per kg of food wasted (FAO); ≈ 0.17 kg CO₂e per car-km.",
+            bn: "আনুমানিক: ১ বেলার খাবার ≈ ০.৪২ কেজি (WRAP); প্রতি কেজি খাদ্য অপচয়ে ≈ ২.৫ কেজি CO₂e (FAO); প্রতি কিমি গাড়িতে ≈ ০.১৭ কেজি CO₂e।",
+          })}
+        </p>
       </Card>
 
-      <Card className="mb-4">
-        <ModuleBar />
-      </Card>
-
-      <div className="mb-4 grid grid-cols-2 gap-3">
-        <Card>
-          <p className="text-xs text-muted">{t({ en: "Forecast error (WAPE)", bn: "পূর্বাভাসের ভুল (WAPE)" })}</p>
-          <p className="mt-1 text-2xl font-bold">{pct(accuracy.wape, lang)}</p>
-          <p className="text-[11px] text-muted">
-            {t({ en: "vs", bn: "বনাম" })} {pct(accuracy.baselineWape, lang)}{" "}
-            {t({ en: "for 'same as last week'", bn: "'গত সপ্তাহের মতো' পদ্ধতিতে" })}
-          </p>
+      <div className="mb-4 grid gap-4 @min-[600px]:grid-cols-2">
+        <Card className="demo-lift">
+          <WeeklyWasteChart />
         </Card>
-        <Card>
-          <p className="text-xs text-muted">{t({ en: "Suggestions accepted", bn: "গ্রহণ করা পরামর্শ" })}</p>
-          <p className="mt-1 text-2xl font-bold">
-            {num(accuracy.accepted, lang)}/{num(accuracy.suggested, lang)}
-          </p>
-          <p className="text-[11px] text-muted">
-            {t({ en: "Ignored ones teach the model too", bn: "বাদ দেওয়াগুলো থেকেও মডেল শেখে" })}
-          </p>
+        <Card className="demo-lift">
+          <RecoveredChart />
+        </Card>
+        <Card className="demo-lift @min-[600px]:col-span-2">
+          <ModuleBar />
+        </Card>
+        <Card className="demo-lift">
+          <ForecastError />
+        </Card>
+        <Card className="demo-lift">
+          <AcceptedMeter />
         </Card>
       </div>
 
       <Card>
         <div className="flex items-start gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#bf8b2e] text-center text-[10px] font-bold leading-tight text-white">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#bf8b2e] text-center text-[12px] font-bold leading-tight text-white">
             SDG
             <br />
             12.3
@@ -208,7 +234,7 @@ export default function ImpactPage() {
         </div>
       </Card>
 
-      <p className="mt-4 text-center text-[11px] text-muted">
+      <p className="mt-4 text-center text-xs text-muted">
         {t({
           en: "Sample numbers for the mockup. Real figures will come from the pilot bakery (build phase).",
           bn: "মকআপের জন্য নমুনা সংখ্যা। আসল সংখ্যা আসবে পাইলট বেকারি থেকে (বিল্ড ফেজ)।",

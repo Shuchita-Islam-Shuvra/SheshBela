@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { type Detail, moduleBreakdown, week } from "@/lib/data";
+import { type CSSProperties, useState } from "react";
+import { accuracy, type Detail, moduleBreakdown, type Scenario, week } from "@/lib/data";
 import type { Text } from "@/lib/i18n";
-import { clock, kg, num } from "@/lib/i18n";
+import { clock, kg, money, num, pct } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
+import { usePlay } from "./motion";
 
 const C = {
   s1: "#257de0",
@@ -25,6 +26,7 @@ const C = {
 export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> }) {
   const { lang, t } = useLang();
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, play] = usePlay<HTMLElement>();
 
   const n = hourly.normalThursday.length; // 14 slots, 8 AM .. 9 PM
   const nowIdx = hourly.now - hourly.startHour; // 7: first forecast slot
@@ -67,11 +69,11 @@ export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> 
   const h = hover !== null ? rows[hover] : null;
 
   return (
-    <figure>
+    <figure ref={ref} data-play={play}>
       <figcaption className="mb-2 text-sm font-semibold">
         {t({ en: "Pieces sold per hour", bn: "প্রতি ঘণ্টায় বিক্রি (টি)" })}
       </figcaption>
-      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
+      <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <svg width="18" height="8" aria-hidden>
             <line x1="0" y1="4" x2="18" y2="4" stroke={C.s1} strokeWidth="2" />
@@ -98,29 +100,31 @@ export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> 
           {[0, 1, 2, 3, 4, 5].map((v) => (
             <g key={v}>
               <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.axis : C.grid} strokeWidth="1" />
-              <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={C.muted}>
+              <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10.5" fill={C.muted}>
                 {num(v, lang)}
               </text>
             </g>
           ))}
           {rows.map((r, i) =>
             i % 3 === 0 ? (
-              <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="9" fill={C.muted}>
+              <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="10.5" fill={C.muted}>
                 {clock(r.hour, "en").replace(":00", "").replace(" ", "")}
               </text>
             ) : null,
           )}
           {/* now marker */}
           <line x1={x(nowIdx) - (x(1) - x(0)) / 2} x2={x(nowIdx) - (x(1) - x(0)) / 2} y1={pad.t} y2={H - pad.b} stroke={C.ref} strokeWidth="1" />
-          <text x={x(nowIdx) - (x(1) - x(0)) / 2 + 3} y={pad.t + 8} fontSize="9" fill={C.muted}>
+          <text x={x(nowIdx) - (x(1) - x(0)) / 2 + 3} y={pad.t + 8} fontSize="10.5" fill={C.muted}>
             {t({ en: "now", bn: "এখন" })}
           </text>
 
+          <g className="viz-draw">
           <path d={band} fill={C.s1} opacity="0.15" />
           <path d={line(hourly.normalThursday)} fill="none" stroke={C.ref} strokeWidth="2" strokeDasharray="1 3" strokeLinecap="round" />
           <path d={line(hourly.forecastP50, nowIdx)} fill="none" stroke={C.s1} strokeWidth="2" strokeDasharray="4 3" />
           <path d={line(hourly.today)} fill="none" stroke={C.s1} strokeWidth="2" strokeLinejoin="round" />
-          <circle cx={x(nowIdx - 1)} cy={y(hourly.today[nowIdx - 1])} r="4" fill={C.s1} stroke="#fff" strokeWidth="2" />
+          </g>
+          <circle className="viz-fade" style={{ transitionDelay: "0.8s" }} cx={x(nowIdx - 1)} cy={y(hourly.today[nowIdx - 1])} r="4" fill={C.s1} stroke="#fff" strokeWidth="2" />
 
           {h && hover !== null && (
             <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="#191919" strokeWidth="1" opacity="0.5" />
@@ -137,7 +141,7 @@ export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> 
         </svg>
         {h && hover !== null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-40 rounded-lg border border-hairline bg-white p-2 text-[11px] shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 w-40 rounded-lg border border-hairline bg-white p-2 text-xs shadow-lg"
             style={{ left: `${Math.min(55, Math.max(0, (x(hover) / W) * 100 - 20))}%` }}
           >
             <p className="font-semibold">
@@ -161,7 +165,7 @@ export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> 
       </div>
 
       <details className="mt-2 text-xs">
-        <summary className="cursor-pointer text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
+        <summary className="-my-1 cursor-pointer py-2 text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <thead className="text-muted">
             <tr>
@@ -194,12 +198,13 @@ export function HourlyChart({ hourly }: { hourly: NonNullable<Detail["hourly"]> 
 export function FactorBars({ factors }: { factors: { label: Text; points: number }[] }) {
   const { lang, t } = useLang();
   const max = Math.max(...factors.map((f) => Math.abs(f.points)));
+  const [ref, play] = usePlay<HTMLElement>();
   return (
-    <figure>
+    <figure ref={ref} data-play={play}>
       <figcaption className="mb-1 text-sm font-semibold">
         {t({ en: "What drives the risk", bn: "ঝুঁকির কারণগুলো" })}
       </figcaption>
-      <div className="mb-2 flex gap-4 text-[11px] text-muted">
+      <div className="mb-2 flex gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: C.pos }} />
           {t({ en: "raises risk", bn: "ঝুঁকি বাড়ায়" })}
@@ -210,7 +215,7 @@ export function FactorBars({ factors }: { factors: { label: Text; points: number
         </span>
       </div>
       <ul className="space-y-2">
-        {factors.map((f) => {
+        {factors.map((f, i) => {
           const w = (Math.abs(f.points) / max) * 50;
           const positive = f.points > 0;
           return (
@@ -225,8 +230,9 @@ export function FactorBars({ factors }: { factors: { label: Text; points: number
               <div className="relative h-2.5">
                 <div className="absolute inset-y-0 left-1/2 w-px bg-[#c2c2c2]" />
                 <div
-                  className="absolute inset-y-0"
+                  className={`absolute inset-y-0 ${positive ? "viz-x" : "viz-x-r"}`}
                   style={{
+                    transitionDelay: `${i * 90}ms`,
                     background: positive ? C.pos : C.neg,
                     left: positive ? "50%" : `${50 - w}%`,
                     width: `${w}%`,
@@ -249,6 +255,7 @@ export function FactorBars({ factors }: { factors: { label: Text; points: number
 export function WeeklyWasteChart() {
   const { lang, t } = useLang();
   const [hover, setHover] = useState<number | null>(null);
+  const [ref, play] = usePlay<HTMLElement>();
   const W = 340;
   const H = 180;
   const pad = { l: 26, r: 6, t: 10, b: 22 };
@@ -267,11 +274,11 @@ export function WeeklyWasteChart() {
   };
 
   return (
-    <figure>
+    <figure ref={ref} data-play={play}>
       <figcaption className="mb-1 text-sm font-semibold">
         {t({ en: "Food left unsold per day (kg)", bn: "প্রতিদিন অবিক্রীত খাবার (কেজি)" })}
       </figcaption>
-      <div className="mb-2 flex gap-4 text-[11px] text-muted">
+      <div className="mb-2 flex gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: C.s2 }} />
           {t({ en: "Usual week (before)", bn: "সাধারণ সপ্তাহ (আগে)" })}
@@ -286,7 +293,7 @@ export function WeeklyWasteChart() {
           {[0, 2, 4, 6, 8, 10].map((v) => (
             <g key={v}>
               <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.axis : C.grid} />
-              <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={C.muted}>
+              <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10.5" fill={C.muted}>
                 {num(v, lang)}
               </text>
             </g>
@@ -307,9 +314,9 @@ export function WeeklyWasteChart() {
                 style={{ outline: "none" }}
               >
                 <rect x={cx - slot / 2} y={pad.t} width={slot} height={H - pad.t - pad.b} fill={active ? "#f4f4f4" : "transparent"} />
-                <path d={bar(x1, week.wasteBefore[i])} fill={C.s2} />
-                <path d={bar(x2, week.wasteWith[i])} fill={C.s1} />
-                <text x={cx} y={H - 7} textAnchor="middle" fontSize="9" fill={C.muted}>
+                <path className="viz-up" style={{ transitionDelay: `${i * 70}ms` }} d={bar(x1, week.wasteBefore[i])} fill={C.s2} />
+                <path className="viz-up" style={{ transitionDelay: `${i * 70 + 120}ms` }} d={bar(x2, week.wasteWith[i])} fill={C.s1} />
+                <text x={cx} y={H - 7} textAnchor="middle" fontSize="10.5" fill={C.muted}>
                   {t(d)}
                 </text>
               </g>
@@ -318,7 +325,7 @@ export function WeeklyWasteChart() {
         </svg>
         {hover !== null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-40 rounded-lg border border-hairline bg-white p-2 text-[11px] shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 w-40 rounded-lg border border-hairline bg-white p-2 text-xs shadow-lg"
             style={{ left: `${Math.min(55, Math.max(0, ((pad.l + slot * hover) / W) * 100 - 10))}%` }}
           >
             <p className="font-semibold">{t(week.days[hover])}</p>
@@ -335,7 +342,7 @@ export function WeeklyWasteChart() {
         )}
       </div>
       <details className="mt-2 text-xs">
-        <summary className="cursor-pointer text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
+        <summary className="-my-1 cursor-pointer py-2 text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <thead className="text-muted">
             <tr>
@@ -367,12 +374,13 @@ export function ModuleBar() {
   const { lang, t } = useLang();
   const total = moduleBreakdown.reduce((s, m) => s + m.kg, 0);
   const colors = { plan: C.s1, price: C.s2, rescue: C.s3 };
+  const [ref, play] = usePlay<HTMLElement>();
   return (
-    <figure>
+    <figure ref={ref} data-play={play}>
       <figcaption className="mb-2 text-sm font-semibold">
         {t({ en: "Where the savings came from", bn: "কোথা থেকে সাশ্রয় এলো" })}
       </figcaption>
-      <div className="flex h-4 gap-0.5 overflow-hidden rounded">
+      <div className="viz-x flex h-4 gap-0.5 overflow-hidden rounded">
         {moduleBreakdown.map((m) => (
           <div
             key={m.key}
@@ -394,6 +402,286 @@ export function ModuleBar() {
           </li>
         ))}
       </ul>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Taka recovered per day: one series, so the title names it            */
+/* ------------------------------------------------------------------ */
+
+export function RecoveredChart() {
+  const { lang, t } = useLang();
+  const [hover, setHover] = useState<number | null>(null);
+  const [ref, play] = usePlay<HTMLElement>();
+  const W = 340;
+  const H = 180;
+  const pad = { l: 28, r: 12, t: 16, b: 22 };
+  const yMax = 800;
+  const values = week.recovered;
+  const step = (W - pad.l - pad.r) / (values.length - 1);
+  const x = (i: number) => pad.l + step * i;
+  const y = (v: number) => pad.t + (1 - v / yMax) * (H - pad.t - pad.b);
+  const path = values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join(" ");
+  const area = `${path} L${x(values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
+  const best = values.indexOf(Math.max(...values));
+  const shown = hover ?? best;
+
+  return (
+    <figure ref={ref} data-play={play}>
+      <figcaption className="mb-1 text-sm font-semibold">
+        {t({ en: "Taka recovered per day", bn: "প্রতিদিন ফেরত আসা টাকা" })}
+      </figcaption>
+      <p className="mb-2 text-xs text-muted">
+        {t(week.days[shown])}: <b className="text-ink">{money(values[shown], lang)}</b>
+        {hover === null && ` · ${t({ en: "best day", bn: "সেরা দিন" })}`}
+      </p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Taka recovered per day">
+        {[0, 200, 400, 600, 800].map((v) => (
+          <g key={v}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.axis : C.grid} />
+            <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10.5" fill={C.muted}>
+              {num(v, lang)}
+            </text>
+          </g>
+        ))}
+        {week.days.map((d, i) => (
+          <text key={d.en} x={x(i)} y={H - 7} textAnchor="middle" fontSize="10.5" fill={C.muted}>
+            {t(d)}
+          </text>
+        ))}
+        <g className="viz-draw">
+          <path d={area} fill={C.s1} opacity="0.1" />
+          <path d={path} fill="none" stroke={C.s1} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+        <line x1={x(shown)} x2={x(shown)} y1={pad.t} y2={y(0)} stroke="#191919" opacity="0.25" />
+        <circle className="viz-fade" style={{ transitionDelay: "1.1s" }} cx={x(shown)} cy={y(values[shown])} r="4.5" fill={C.s1} stroke="#fff" strokeWidth="2" />
+        {values.map((v, i) => (
+          <rect
+            key={i}
+            x={x(i) - step / 2}
+            y={pad.t}
+            width={step}
+            height={H - pad.t - pad.b}
+            fill="transparent"
+            tabIndex={0}
+            style={{ outline: "none" }}
+            aria-label={`${t(week.days[i])}: ${money(v, lang)}`}
+            onPointerEnter={() => setHover(i)}
+            onPointerLeave={() => setHover(null)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+          />
+        ))}
+      </svg>
+      <details className="mt-2 text-xs">
+        <summary className="-my-1 cursor-pointer py-2 text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
+        <table className="mt-2 w-full text-left tabular-nums">
+          <tbody>
+            {week.days.map((d, i) => (
+              <tr key={d.en} className="border-t border-hairline">
+                <td className="py-1">{t(d)}</td>
+                <td className="text-right">{money(values[i], lang)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Model quality: forecast error against the baseline, and acceptance   */
+/* ------------------------------------------------------------------ */
+
+export function ForecastError() {
+  const { lang, t } = useLang();
+  const [ref, play] = usePlay<HTMLElement>();
+  const rows = [
+    { label: t({ en: "SheshBela", bn: "শেষবেলা" }), value: accuracy.wape, color: C.s1 },
+    { label: t({ en: "'Same as last week'", bn: "'গত সপ্তাহের মতো'" }), value: accuracy.baselineWape, color: "#b9c0c9" },
+  ];
+  return (
+    <figure ref={ref} data-play={play}>
+      <figcaption className="text-sm font-semibold">{t({ en: "Forecast error (WAPE)", bn: "পূর্বাভাসের ভুল (WAPE)" })}</figcaption>
+      <p className="mb-3 text-xs text-muted">{t({ en: "Lower is better", bn: "যত কম, তত ভালো" })}</p>
+      <ul className="space-y-3">
+        {rows.map((r, i) => (
+          <li key={r.label} className="text-xs">
+            <div className="mb-1 flex justify-between">
+              <span>{r.label}</span>
+              <span className="font-semibold">{pct(r.value, lang)}</span>
+            </div>
+            <div className="h-3">
+              <div
+                className="viz-x h-full rounded-r"
+                style={{ width: `${(r.value / accuracy.baselineWape) * 100}%`, background: r.color, transitionDelay: `${i * 150}ms` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+export function AcceptedMeter() {
+  const { lang, t } = useLang();
+  const [ref, play] = usePlay<HTMLElement>();
+  const share = Math.round((accuracy.accepted / accuracy.suggested) * 100);
+  return (
+    <figure ref={ref} data-play={play}>
+      <figcaption className="text-sm font-semibold">{t({ en: "Suggestions accepted", bn: "গ্রহণ করা পরামর্শ" })}</figcaption>
+      <p className="mt-2 text-3xl font-bold">
+        {num(accuracy.accepted, lang)}/{num(accuracy.suggested, lang)}
+        <span className="ml-2 text-sm font-medium text-muted">{pct(share, lang)}</span>
+      </p>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-series-1/20">
+        <div className="viz-x h-full rounded-full" style={{ width: `${share}%`, background: C.s1 }} />
+      </div>
+      <p className="mt-2 text-xs text-muted">{t({ en: "Ignored ones teach the model too", bn: "বাদ দেওয়াগুলো থেকেও মডেল শেখে" })}</p>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* What-if: every discount level side by side, from the sample table    */
+/* ------------------------------------------------------------------ */
+
+type DiscountProps = {
+  rows: Scenario[]; // one start time, all discount levels
+  selected: number;
+  recommended: number | null; // discount to star, if this start time is the recommended one
+  blocked: (discount: number) => boolean; // below the price floor
+  onSelect: (discount: number) => void;
+};
+
+function DiscountColumns({ title, rows, selected, recommended, blocked, onSelect, value, max, format }: DiscountProps & {
+  title: string;
+  value: (s: Scenario) => number;
+  max: number;
+  format: (v: number) => string;
+}) {
+  const { lang } = useLang();
+  const [hover, setHover] = useState<number | null>(null);
+  const W = 340;
+  const H = 128;
+  const pad = { l: 34, r: 6, t: 18, b: 20 };
+  const slot = (W - pad.l - pad.r) / rows.length;
+  const bw = 22;
+  const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
+  const base = y(0);
+  const bar = (x0: number, v: number) => {
+    const top = y(v);
+    const r = Math.min(4, base - top);
+    return `M${x0},${base} L${x0},${top + r} Q${x0},${top} ${x0 + r},${top} L${x0 + bw - r},${top} Q${x0 + bw},${top} ${x0 + bw},${top + r} L${x0 + bw},${base} Z`;
+  };
+
+  return (
+    <div>
+      <p className="mb-1 text-xs font-semibold text-muted">{title}</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label={title}>
+        {[0, max / 2, max].map((v) => (
+          <g key={v}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.axis : C.grid} />
+            <text x={pad.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10.5" fill={C.muted}>
+              {num(v, lang)}
+            </text>
+          </g>
+        ))}
+        {rows.map((s, i) => {
+          const cx = pad.l + slot * i + slot / 2;
+          const d = bar(cx - bw / 2, value(s));
+          const on = s.discount === selected;
+          const labelled = hover === null ? on : hover === s.discount;
+          return (
+            <g
+              key={s.discount}
+              role="button"
+              tabIndex={0}
+              aria-pressed={on}
+              aria-label={`${pct(s.discount, lang)}: ${format(value(s))}`}
+              className="cursor-pointer"
+              style={{ outline: "none" }}
+              onClick={() => onSelect(s.discount)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                onSelect(s.discount);
+              }}
+              onPointerEnter={() => setHover(s.discount)}
+              onPointerLeave={() => setHover(null)}
+              onFocus={() => setHover(s.discount)}
+              onBlur={() => setHover(null)}
+            >
+              <rect x={cx - slot / 2} y={0} width={slot} height={H} fill="transparent" />
+              <g className="viz-up" style={{ transitionDelay: `${i * 60}ms` }}>
+                <path
+                  className="viz-morph"
+                  d={d}
+                  style={{ d: `path("${d}")` } as CSSProperties}
+                  fill={on ? C.s1 : hover === s.discount ? "#8f9bab" : "#cdd5df"}
+                  opacity={blocked(s.discount) ? 0.35 : 1}
+                />
+              </g>
+              {labelled && (
+                <text x={cx} y={y(value(s)) - 5} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#191919">
+                  {format(value(s))}
+                </text>
+              )}
+              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10.5" fill={on ? "#191919" : C.muted} fontWeight={on ? 700 : 400}>
+                {pct(s.discount, lang)}
+                {recommended === s.discount ? " ★" : ""}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+export function DiscountChart(props: DiscountProps & { startLabel: string }) {
+  const { lang, t } = useLang();
+  const [ref, play] = usePlay<HTMLElement>();
+  const { rows, startLabel, blocked } = props;
+  const revenueMax = Math.ceil(Math.max(...rows.map((s) => s.revenue)) / 400) * 400 + 400;
+
+  return (
+    <figure ref={ref} data-play={play}>
+      <figcaption className="text-sm font-semibold">{t({ en: "Compare every discount", bn: "সব ছাড় পাশাপাশি দেখুন" })}</figcaption>
+      <p className="mb-3 text-xs text-muted">
+        {t({ en: `Starting ${startLabel}. Tap a column to try it.`, bn: `শুরু ${startLabel}। যেকোনো কলামে চাপ দিয়ে দেখুন।` })}
+      </p>
+      <div className="space-y-3">
+        <DiscountColumns {...props} title={t({ en: "Leftover risk (%)", bn: "বেঁচে যাওয়ার ঝুঁকি (%)" })} value={(s) => s.leftoverRisk} max={100} format={(v) => pct(v, lang)} />
+        <DiscountColumns {...props} title={t({ en: "Revenue until closing", bn: "বন্ধ পর্যন্ত আয়" })} value={(s) => s.revenue} max={revenueMax} format={(v) => money(v, lang)} />
+      </div>
+      {rows.some((s) => blocked(s.discount)) && (
+        <p className="mt-2 text-xs text-muted">{t({ en: "Faded: below the price floor, never suggested.", bn: "ফিকে কলাম: সর্বনিম্ন দামের নিচে, পরামর্শ দেওয়া হয় না।" })}</p>
+      )}
+      <details className="mt-2 text-xs">
+        <summary className="-my-1 cursor-pointer py-2 text-muted">{t({ en: "Show as table", bn: "টেবিল আকারে দেখুন" })}</summary>
+        <table className="mt-2 w-full text-left tabular-nums">
+          <thead className="text-muted">
+            <tr>
+              <th className="py-1 font-medium">{t({ en: "Discount", bn: "ছাড়" })}</th>
+              <th className="font-medium">{t({ en: "Risk", bn: "ঝুঁকি" })}</th>
+              <th className="font-medium">{t({ en: "Revenue", bn: "আয়" })}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.discount} className="border-t border-hairline">
+                <td className="py-1">{pct(s.discount, lang)}</td>
+                <td>{pct(s.leftoverRisk, lang)}</td>
+                <td>{money(s.revenue, lang)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </figure>
   );
 }

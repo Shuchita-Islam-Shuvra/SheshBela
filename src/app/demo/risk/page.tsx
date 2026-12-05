@@ -77,7 +77,7 @@ export default function RiskPage() {
         </p>
       )}
 
-      <ul className="space-y-2.5">
+      <ul className="demo-stagger grid gap-2.5 @min-[600px]:grid-cols-2">
         {snap.rows.map((row) => {
           const item = itemById[row.id];
           const d = details[row.id];
@@ -85,13 +85,13 @@ export default function RiskPage() {
           const action = choice && choice.decision === "accepted" ? choice : d?.recommended;
           return (
             <li key={row.id}>
-              <Card className="relative overflow-hidden p-0!">
+              <Card className="demo-lift relative flex h-full flex-col overflow-hidden p-0!">
                 <span className={`absolute inset-y-0 left-0 w-1.5 ${statusBar[row.status]}`} aria-hidden />
                 <Link
                   href={`/demo/item/${row.id}/`}
                   className="flex items-start justify-between gap-2 py-3 pl-5 pr-3 hover:bg-cream/60"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold">
                       {t(item.name)} <span className="text-xs font-normal text-muted">›</span>
                     </p>
@@ -103,6 +103,14 @@ export default function RiskPage() {
                             bn: `${num(item.planQty, "bn")}টির মধ্যে ${num(row.left, "bn")}টি বাকি · ${item.shelfLife.bn}`,
                           })}
                     </p>
+                    {row.status !== "soldout" && (
+                      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-hairline" aria-hidden>
+                        <span
+                          className={`demo-grow block h-full rounded-full transition-[width] duration-700 ${statusBar[row.status]}`}
+                          style={{ width: `${row.leftoverRisk}%` }}
+                        />
+                      </span>
+                    )}
                   </div>
                   <div className="shrink-0 text-right">
                     <StatusBadge status={row.status} />
@@ -113,7 +121,7 @@ export default function RiskPage() {
                 </Link>
 
                 {row.action && action && (
-                  <div className="flex items-center justify-between gap-2 border-t border-hairline py-2 pl-5 pr-3 text-sm">
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-hairline py-2 pl-5 pr-3 text-sm @min-[600px]:text-sm">
                     {row.action === "running" ? (
                       <span className="font-medium text-brand-700">
                         ▶ {t({ en: "Running:", bn: "চলছে:" })} {t(offLabel(action))}
@@ -153,7 +161,7 @@ export default function RiskPage() {
                   </div>
                 )}
                 {row.note && (
-                  <p className="border-t border-hairline py-2 pl-5 pr-3 text-sm font-medium">🌙 {t(row.note)}</p>
+                  <p className="mt-auto border-t border-hairline py-2 pl-5 pr-3 text-sm font-medium">🌙 {t(row.note)}</p>
                 )}
               </Card>
             </li>

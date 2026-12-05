@@ -49,7 +49,23 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${bengali.variable} ${display.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the script below (and the language toggle) set
+    // attributes on <html> in the browser; it covers this element only.
+    <html lang="en" className={`${inter.variable} ${bengali.variable} ${display.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/*
+          Runs before the first paint. Skips the landing intro if it has already
+          played in this tab (see src/components/Intro.tsx) or the visitor prefers
+          reduced motion, and applies the saved dark theme (see "Dark mode" in
+          globals.css). Browser-only UI state: nothing
+          is sent anywhere.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(sessionStorage.getItem("sheshbela-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-intro","off")}catch(e){}try{if(localStorage.getItem("sheshbela-theme")==="dark")document.documentElement.setAttribute("data-demo-theme","dark")}catch(e){}})()`,
+          }}
+        />
+      </head>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

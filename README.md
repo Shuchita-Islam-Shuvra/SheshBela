@@ -50,7 +50,7 @@ A guided demo of one day at a (fictional) Dhaka bakery, in 7 steps. Each screen 
 | ★ | `/demo/chain/` | Chain manager view: 4 outlets, waste cut per outlet, manager insight, tomorrow's central production plan | Chain tier |
 
 - **Bangla and English.** Use the toggle in the header, or open a link ending in `?lang=bn` (for example `/demo/setup/?lang=bn`).
-- **Phone-first.** On a desktop the app sits in a phone frame, with a side panel that explains each screen and the AI behind it.
+- **Phone-first.** On a phone it behaves like an app, with a bottom tab bar. On a desktop it opens as a dashboard with a sidebar, plus a panel that explains each screen and the AI behind it.
 - **Frontend only.** The what-if slider looks up a pre-written sample table. Accepting, tapping and routing change in-memory state in the browser tab only. Nothing is saved or sent anywhere, and a reload resets the demo.
 - "Mitali Bakery & Sweets", its outlets, "Mirpur Community Kitchen" and all numbers are fictional sample data.
 

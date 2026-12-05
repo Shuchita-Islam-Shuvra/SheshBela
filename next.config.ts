@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 // turned off because static export does not support them.
 const nextConfig: NextConfig = {
   output: "export",
+  // Dev-only badge: keep it off the sidebar's "Reset demo" link.
+  devIndicators: { position: "bottom-right" },
   trailingSlash: true,
   images: { unoptimized: true },
   turbopack: {

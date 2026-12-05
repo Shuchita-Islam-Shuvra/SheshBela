@@ -2,17 +2,24 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { Text } from "@/lib/i18n";
+import { details, itemById, offLabel, rescue, snapshots, weekTotals } from "@/lib/data";
+import { digits, num, type Text } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
 /**
  * "Flip through one day": a 3D storybook whose pages turn as you scroll
- * (or with the buttons / dots). All numbers are the sample numbers used in the
- * demo. Static mockup only: nothing here is saved or sent anywhere.
+ * (or with the buttons / dots). Every number comes from the demo's sample data
+ * in src/lib/data.ts, so the book always matches the app. Static mockup only:
+ * nothing here is saved or sent anywhere.
  */
 const FLIPS = 4; // leaf 0..3 turn; leaf 4 is the last right-hand page
 const LEAVES = FLIPS + 1;
 const ease = (x: number) => x * x * (3 - 2 * x);
+
+// The day's headline numbers, taken from the sample data.
+const patty = itemById["chicken-patty"];
+const pastryRisk = snapshots[0].rows.find((r) => r.id === "black-forest")?.leftoverRisk ?? 0; // 3 PM snapshot
+const pastryOffer = offLabel(details["black-forest"].recommended);
 
 type Tone = "cream" | "ink" | "red" | "crust";
 
@@ -44,7 +51,7 @@ function Head({ tag, title, cap }: { tag: string; title: string; cap: string }) 
 }
 
 export function BookFlip() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const outer = useRef<HTMLElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const leaves = useRef<(HTMLDivElement | null)[]>([]);
@@ -89,6 +96,8 @@ export function BookFlip() {
   };
 
   const T = (en: string, bn: string) => t({ en, bn } as Text);
+  const n = (v: number, dec = 0) => num(v, lang, dec);
+  const time = (hhmm: string) => digits(hhmm, lang);
   const stops = [T("Cover", "প্রচ্ছদ"), T("7 AM · Plan", "সকাল ৭টা · পরিকল্পনা"), T("3 PM · Price", "বিকাল ৩টা · দাম"), T("8 PM · Rescue", "রাত ৮টা · শেষ বেলা"), T("Impact", "ফলাফল")];
 
   return (
@@ -105,24 +114,24 @@ export function BookFlip() {
                   <h2 className="bk-cover-title">{T("A day at Mitali Bakery", "মিতালী বেকারির একটি দিন")}</h2>
                   <p className="bk-cap">{T("Scroll to turn the page", "পাতা ওল্টাতে স্ক্রল করুন")} ↓</p>
                 </Side>
-                <Side side="l" tone="ink"><Num tag="07:00" n={T("42", "৪২")} unit={T(" not 55", "টি, ৫৫টি নয়")} cap={T("chicken patties to bake today", "আজ বানানোর চিকেন প্যাটিস")} /></Side>
+                <Side side="l" tone="ink"><Num tag={time("07:00")} n={n(patty.planQty)} unit={T(` not ${patty.usualQty}`, `টি, ${n(patty.usualQty)}টি নয়`)} cap={T("chicken patties to bake today", "আজ বানানোর চিকেন প্যাটিস")} /></Side>
               </div>
               <div ref={(e) => { leaves.current[1] = e; }} className="bk-leaf">
                 <Side side="r"><Head tag={T("01 · Plan", "০১ · পরিকল্পনা")} title={T("Bake what will sell.", "যা বিক্রি হবে, তাই বানান।")} cap={T("Quantities from demand, not habit.", "অভ্যাস নয়, চাহিদা থেকে পরিমাণ।")} /></Side>
-                <Side side="l" tone="red"><Num tag="15:00" n={T("68%", "৬৮%")} cap={T("leftover risk, black forest pastry", "ব্ল্যাক ফরেস্ট পেস্ট্রির বেঁচে যাওয়ার ঝুঁকি")} /></Side>
+                <Side side="l" tone="red"><Num tag={time("15:00")} n={`${n(pastryRisk)}%`} cap={T("leftover risk, black forest pastry", "ব্ল্যাক ফরেস্ট পেস্ট্রির বেঁচে যাওয়ার ঝুঁকি")} /></Side>
               </div>
               <div ref={(e) => { leaves.current[2] = e; }} className="bk-leaf">
-                <Side side="r"><Head tag={T("02 · Price", "০২ · দাম")} title={T("Discount only when needed.", "ছাড় দিন, শুধু যখন দরকার।")} cap={T("20% off from 6 PM.", "সন্ধ্যা ৬টা থেকে ২০% ছাড়।")} /></Side>
-                <Side side="l" tone="ink"><Num tag="20:00" n="7" unit={T(" items", "টি আইটেম")} cap={T("still at risk at 8 PM", "রাত ৮টায়ও ঝুঁকিতে")} /></Side>
+                <Side side="r"><Head tag={T("02 · Price", "০২ · দাম")} title={T("Discount only when needed.", "ছাড় দিন, শুধু যখন দরকার।")} cap={`${t(pastryOffer)}${lang === "bn" ? "।" : "."}`} /></Side>
+                <Side side="l" tone="ink"><Num tag={time("20:00")} n={n(rescue.length)} unit={T(" items", "টি আইটেম")} cap={T("still at risk at 8 PM", "রাত ৮টায়ও ঝুঁকিতে")} /></Side>
               </div>
               <div ref={(e) => { leaves.current[3] = e; }} className="bk-leaf">
                 <Side side="r"><Head tag={T("03 · Rescue", "০৩ · শেষ বেলা")} title={T("Sell it, or give it away.", "বিক্রি করুন, নয়তো দান করুন।")} cap={T("A Bangla deal post in one tap.", "এক চাপে বাংলায় ডিল পোস্ট।")} /></Side>
-                <Side side="l" tone="ink"><Num tag={T("One sample week", "এক নমুনা সপ্তাহ")} n={T("16", "১৬")} unit={T(" kg", " কেজি")} cap={T("less food wasted", "কম খাবার নষ্ট")} /></Side>
+                <Side side="l" tone="ink"><Num tag={T("One sample week", "এক নমুনা সপ্তাহ")} n={n(weekTotals.savedKg, weekTotals.savedKg % 1 ? 1 : 0)} unit={T(" kg", " কেজি")} cap={T("less food wasted", "কম খাবার নষ্ট")} /></Side>
               </div>
               <div ref={(e) => { leaves.current[4] = e; }} className="bk-leaf">
                 <Side side="r" tone="crust">
                   <p className="bk-tag">SDG 12.3 · {T("sample data", "নমুনা ডেটা")}</p>
-                  <p className="bk-big">−{T("30", "৩০")}<small>%</small></p>
+                  <p className="bk-big">−{n(weekTotals.cutPct)}<small>%</small></p>
                   <div>
                     <p className="bk-cap">{T("less waste at one outlet", "একটি আউটলেটে কম অপচয়")}</p>
                     <Link href="/demo/setup/" className="bk-cta">{T("Open the app demo", "অ্যাপ ডেমো দেখুন")} →</Link>

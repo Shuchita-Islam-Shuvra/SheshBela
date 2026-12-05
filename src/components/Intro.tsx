@@ -2,19 +2,36 @@
 
 import { useEffect, useState } from "react";
 
+/** sessionStorage key: the intro has already played in this tab. Also read by the script in src/app/layout.tsx. */
+const INTRO_KEY = "sheshbela-intro";
+
 /**
  * Logo reveal: the mark pops in, the wordmark rises letter by letter, then the
  * green curtain splits open on the hero. About 2.5 s, scroll is locked meanwhile.
- * "Reduce motion" users never see it (hidden in CSS).
+ *
+ * It plays once per browser tab session. A tiny script in the root layout
+ * marks <html data-intro="off"> before the first paint when it has already
+ * played, or when the visitor asked for reduced motion; CSS then hides it and
+ * the hero shows at once, with no flash and no locked scroll.
  */
 export function Intro() {
   const [on, setOn] = useState(true);
 
   useEffect(() => {
     const root = document.documentElement;
+    if (root.dataset.intro === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.dataset.intro = "off";
+      return;
+    }
+    try {
+      sessionStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      /* private mode: it just plays again next time */
+    }
     root.style.overflow = "hidden";
     const id = window.setTimeout(() => {
       root.style.overflow = "";
+      root.dataset.intro = "off";
       setOn(false);
     }, 2500);
     return () => {

@@ -96,7 +96,7 @@ export default function RescuePage() {
                       type="button"
                       aria-pressed={route[r.id] === k}
                       onClick={() => demo.setRoute(r.id, k)}
-                      className={`min-h-8 rounded-md px-2 py-1.5 min-[380px]:px-2.5 ${
+                      className={`min-h-8 rounded-md px-2 py-1.5 @min-[380px]:px-2.5 ${
                         route[r.id] === k
                           ? k === "deal"
                             ? "bg-crust font-semibold text-ink"

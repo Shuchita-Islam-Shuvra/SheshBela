@@ -106,14 +106,21 @@ export function DemoShell({ children }: { children: ReactNode }) {
 
   return (
     <DemoStateProvider>
-      <div className="mx-auto flex min-h-screen max-w-6xl justify-center gap-12 lg:px-6 lg:py-8">
+      {/*
+        Desktop (lg): the whole demo fits in one screen. The phone frame grows
+        with the window up to 860px tall, so on a short or display-scaled laptop
+        (e.g. 1280x650 at 150%) its header and tab bar stay visible and only the
+        phone content scrolls. Below 36rem of height the page itself scrolls.
+        Mobile layout is unchanged.
+      */}
+      <div className="mx-auto flex min-h-screen max-w-6xl justify-center gap-12 lg:h-dvh lg:min-h-[36rem] lg:items-center lg:px-6 lg:py-6">
         {/* Guide panel for judges, desktop only */}
-        <aside className="hidden w-80 shrink-0 lg:block">
-          <div className="sticky top-8 space-y-5">
+        <aside className="hidden w-80 shrink-0 lg:flex lg:max-h-full lg:flex-col">
+          <div className="min-h-0 space-y-5 overflow-y-auto pr-1 [scrollbar-width:thin] [@media(max-height:780px)]:space-y-3">
             <Link href="/" className="inline-block">
               <Logo className="text-lg" />
             </Link>
-            <div className="rounded-2xl border border-hairline bg-white p-5">
+            <div className="rounded-2xl border border-hairline bg-white p-5 [@media(max-height:780px)]:p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{t(guide.step)}</p>
               <h2 className="mt-1 text-lg font-bold">{t(guide.title)}</h2>
               <p className="mt-2 text-sm text-ink/80">{t(guide.body)}</p>
@@ -127,7 +134,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                 <Link
                   key={s.key}
                   href={s.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-1.5 ${
+                  className={`flex items-center gap-3 rounded-lg px-3 py-1.5 [@media(max-height:780px)]:py-1 ${
                     key === s.key ? "bg-white font-semibold shadow-sm" : "text-muted hover:bg-white/60"
                   }`}
                 >
@@ -137,7 +144,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
               ))}
               <Link
                 href="/demo/chain/"
-                className={`flex items-center gap-3 rounded-lg px-3 py-1.5 ${
+                className={`flex items-center gap-3 rounded-lg px-3 py-1.5 [@media(max-height:780px)]:py-1 ${
                   key === "chain" ? "bg-white font-semibold shadow-sm" : "text-muted hover:bg-white/60"
                 }`}
               >
@@ -161,8 +168,10 @@ export function DemoShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Phone */}
-        <div className="relative w-full max-w-md lg:shrink-0">
-          <div className="flex min-h-screen flex-col bg-cream lg:h-[860px] lg:min-h-0 lg:overflow-hidden lg:rounded-[2.5rem] lg:border-8 lg:border-ink lg:shadow-2xl">
+        {/* Width follows height (about 0.52 : 1, like a phone), 360-448px. */}
+        <div className="relative w-full max-w-md lg:h-full lg:max-h-[860px] lg:w-[clamp(22.5rem,calc((100dvh_-_3rem)*0.52),28rem)] lg:shrink-0">
+          {/* @container: screens size their text by the phone's width, not the browser window's. */}
+          <div className="@container flex min-h-screen flex-col bg-cream lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-[2.5rem] lg:border-8 lg:border-ink lg:shadow-2xl">
             <header className="sticky top-0 z-20 bg-brand-700 px-4 pb-3 pt-3 text-white">
               <div className="flex items-center justify-between gap-2">
                 <Link href="/" className="lg:hidden" aria-label={t(ui.overview)}>

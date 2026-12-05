@@ -39,19 +39,19 @@ export default function PlanPage() {
       <Card className="mb-4 bg-brand-700 text-white">
         <div className="grid grid-cols-3 gap-2 text-center">
           <div>
-            <p className="whitespace-nowrap text-xl font-bold min-[400px]:text-2xl">{num(planTotal, lang)}</p>
+            <p className="whitespace-nowrap text-xl font-bold @min-[400px]:text-2xl">{num(planTotal, lang)}</p>
             <p className="text-[11px] text-white/75">
               {t({ en: "pieces to make", bn: "টি বানাবেন" })}
             </p>
           </div>
           <div>
-            <p className="whitespace-nowrap text-xl font-bold min-[400px]:text-2xl">{num(usualTotal - planTotal, lang)}</p>
+            <p className="whitespace-nowrap text-xl font-bold @min-[400px]:text-2xl">{num(usualTotal - planTotal, lang)}</p>
             <p className="text-[11px] text-white/75">
               {t({ en: "fewer than usual", bn: "টি কম, সাধারণের চেয়ে" })}
             </p>
           </div>
           <div>
-            <p className="whitespace-nowrap text-xl font-bold min-[400px]:text-2xl">{money(costAvoided, lang)}</p>
+            <p className="whitespace-nowrap text-xl font-bold @min-[400px]:text-2xl">{money(costAvoided, lang)}</p>
             <p className="text-[11px] text-white/75">
               {t({ en: "ingredients saved", bn: "উপকরণ খরচ বাঁচল" })}
             </p>

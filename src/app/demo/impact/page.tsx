@@ -132,14 +132,14 @@ export default function ImpactPage() {
       <div className="mb-4 grid grid-cols-2 gap-3">
         <Card className="bg-brand-700 text-white">
           <p className="text-xs text-white/75">{t({ en: "Food saved", bn: "খাবার বাঁচল" })}</p>
-          <p className="mt-1 whitespace-nowrap text-2xl min-[400px]:text-3xl font-bold">{kg(saved, lang)}</p>
+          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">{kg(saved, lang)}</p>
           <p className="mt-1 text-xs text-white/85">
             ▼ {pct(cut, lang)} {t({ en: "less waste", bn: "কম অপচয়" })}
           </p>
         </Card>
         <Card className="bg-crust/90">
           <p className="text-xs text-ink/70">{t({ en: "Taka recovered", bn: "টাকা ফেরত এলো" })}</p>
-          <p className="mt-1 whitespace-nowrap text-2xl min-[400px]:text-3xl font-bold">{money(recovered, lang)}</p>
+          <p className="mt-1 whitespace-nowrap text-2xl @min-[400px]:text-3xl font-bold">{money(recovered, lang)}</p>
           <p className="mt-1 text-xs text-ink/80">
             ≈ {money(monthly, lang)} {t({ en: "/ month", bn: "/ মাস" })}
           </p>

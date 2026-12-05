@@ -50,7 +50,7 @@ A guided demo of one day at a (fictional) Dhaka bakery, in 7 steps. Each screen 
 | ★ | `/demo/chain/` | Chain manager view: 4 outlets, waste cut per outlet, manager insight, tomorrow's central production plan | Chain tier |
 
 - **Bangla and English.** Use the toggle in the header, or open a link ending in `?lang=bn` (for example `/demo/setup/?lang=bn`).
-- **Phone-first.** On a phone it behaves like an app, with a bottom tab bar. On a desktop it opens as a dashboard with a sidebar, plus a panel that explains each screen and the AI behind it.
+- **Same dashboard on laptop and phone.** The demo opens with a sidebar listing every screen. Collapse it to icons with the « button and open it again with ». On a phone the sidebar starts as an icon rail and opens over the page. On wide screens a panel on the right explains each screen and the AI behind it; on smaller screens the same text sits under "What is this screen?".
 - **Frontend only.** The what-if slider looks up a pre-written sample table. Accepting, tapping and routing change in-memory state in the browser tab only. Nothing is saved or sent anywhere, and a reload resets the demo.
 - "Mitali Bakery & Sweets", its outlets, "Mirpur Community Kitchen" and all numbers are fictional sample data.
 
@@ -72,7 +72,7 @@ The build uses Next.js static export (`output: "export"` in [`next.config.ts`](n
 2. Sign in at [vercel.com](https://vercel.com) with GitHub.
 3. **Add New → Project**, pick this repository, and keep the defaults (Framework: Next.js, no environment variables).
 4. Click **Deploy** and wait about a minute.
-5. Open the `*.vercel.app` link in a private browser window to confirm it is public, then paste it into the table at the top of this README.
+5. Open the `*.vercel.app` link in a private browser window to confirm it is public.
 
 Every later push to `main` redeploys automatically. Any static host also works: upload the `out/` folder after `npm run build`.
 
@@ -160,11 +160,11 @@ Illustrative unit economics: a bakery outlet that makes Tk 20,000 of perishables
 - **Claude Code (Anthropic)** helped write the frontend code and this README. The team reviewed the output.
 - No AI-generated images or video are used. The app icon is a hand-written SVG.
 
-**Open-source tools and services:** Next.js, React, Tailwind CSS, TypeScript, ESLint, Google Fonts (Inter, Noto Sans Bengali, served through `next/font`).
+**Open-source tools and services:** Next.js, React, Tailwind CSS, TypeScript, ESLint, Google Fonts (Inter, Bricolage Grotesque, Noto Sans Bengali, served through `next/font`).
 
 ## Team
 
-4 undergraduate members (at least one STEM). Roles: ML lead, risk and pricing lead, full-stack developer, product/data/pitch lead. _Add names and GitHub handles here._
+Team SARS: 4 undergraduate members. Roles: ML lead, risk and pricing lead, full-stack developer, product/data/pitch lead.
 
 ## License
 

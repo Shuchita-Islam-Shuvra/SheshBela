@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { guides, stepFromPath, steps } from "@/lib/guides";
 import { clock, num, type Text, ui } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 import { DemoStateProvider, useDemo } from "./DemoState";
-import { LangToggle, Logo, ThemeToggle } from "./ui";
+import { LangToggle, ThemeToggle } from "./ui";
 
 // Line icons drawn as SVG paths so the navigation looks the same on Android,
 // iPhone and desktop (emoji differ a lot between platforms).
@@ -36,16 +36,7 @@ const icons = {
   collapse: "M11 17l-5-5 5-5M18 17l-5-5 5-5",
 } as const;
 
-/** Phone tab bar. */
-const tabs = [
-  { href: "/demo/", key: "plan" },
-  { href: "/demo/sales/", key: "sales" },
-  { href: "/demo/risk/", key: "risk" },
-  { href: "/demo/rescue/", key: "rescue" },
-  { href: "/demo/impact/", key: "impact" },
-] as const;
-
-/** Desktop sidebar: every screen, in the order of a shop's day. */
+/** Sidebar: every screen, in the order of a shop's day. */
 const sideLinks = [...steps, { key: "chain" as const, href: "/demo/chain/" }];
 type ScreenKey = (typeof sideLinks)[number]["key"];
 
@@ -225,23 +216,62 @@ const writeSide = (collapsed: boolean) => {
   sideListeners.forEach((l) => l());
 };
 
-/** Desktop sidebar: full-width rows, collapses to icons with the « button. */
+/* Large screens (lg and up). */
+const DESKTOP = "(min-width: 64rem)";
+const subscribeDesktop = (cb: () => void) => {
+  const mq = matchMedia(DESKTOP);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const readDesktop = () => matchMedia(DESKTOP).matches;
+
+/**
+ * Sidebar on every screen size, collapsing to icons with the « button.
+ * Large screens: it pushes the page and remembers its state (localStorage).
+ * Phones and tablets: it starts as an icon rail and opens over the page.
+ * Each class pair below is written out in full (base = phone, lg: = desktop)
+ * so Tailwind generates it.
+ */
 function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { reset } = useDemo();
   const collapsed = useSyncExternalStore(subscribeSide, readSide, () => false);
-  const label = `whitespace-nowrap transition-opacity duration-200 ${collapsed ? "pointer-events-none opacity-0" : "opacity-100"}`;
+  const desktop = useSyncExternalStore(subscribeDesktop, readDesktop, () => true);
+  const [open, setOpen] = useState(false); // phones only
+  const shut = desktop ? collapsed : !open;
+  const toggle = () => (readDesktop() ? writeSide(!collapsed) : setOpen((o) => !o));
+  const label = `whitespace-nowrap transition-opacity duration-200 ${open ? "opacity-100" : "pointer-events-none opacity-0"} ${
+    collapsed ? "lg:pointer-events-none lg:opacity-0" : "lg:pointer-events-auto lg:opacity-100"
+  }`;
   // side-link (globals.css): a green fill wipes in from the left on hover and stays on the current screen.
   const row = "side-link flex h-11 items-center gap-3.5 px-6 text-[15px]";
 
   return (
+    // On phones this 68px slot keeps the page in place while the sidebar opens over it.
+    <div className="no-print relative w-[68px] shrink-0 lg:w-auto">
+      {open && (
+        <button
+          type="button"
+          aria-label={t({ en: "Close sidebar", bn: "সাইডবার বন্ধ করুন" })}
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
+        />
+      )}
     <aside
-      className={`side no-print sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:flex ${
-        collapsed ? "w-[68px]" : "w-64"
-      }`}
+      // Following any link closes the phone overlay.
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) setOpen(false);
+      }}
+      className={`side sticky top-0 z-40 flex h-dvh shrink-0 flex-col overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:z-auto lg:shadow-none ${
+        open ? "w-64 shadow-2xl" : "w-[68px]"
+      } ${collapsed ? "lg:w-[68px]" : "lg:w-64"}`}
     >
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-4">
-        <div className={`flex px-4 pt-6 ${collapsed ? "flex-col items-start gap-4" : "items-center justify-between"}`}>
+        <div
+          className={`flex px-4 pt-6 ${open ? "items-center justify-between" : "flex-col items-start gap-4"} ${
+            collapsed ? "lg:flex-col lg:items-start lg:justify-start lg:gap-4" : "lg:flex-row lg:items-center lg:justify-between lg:gap-0"
+          }`}
+        >
           <Link href="/" className="flex items-center gap-3" aria-label={t(ui.overview)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={36} height={36} className="shrink-0 rounded-lg" />
@@ -251,17 +281,21 @@ function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
           </Link>
           <button
             type="button"
-            onClick={() => writeSide(!collapsed)}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? t({ en: "Expand sidebar", bn: "সাইডবার খুলুন" }) : t({ en: "Collapse sidebar", bn: "সাইডবার গুটান" })}
-            title={collapsed ? t({ en: "Expand", bn: "খুলুন" }) : t({ en: "Collapse", bn: "গুটান" })}
+            onClick={toggle}
+            aria-expanded={!shut}
+            aria-label={shut ? t({ en: "Expand sidebar", bn: "সাইডবার খুলুন" }) : t({ en: "Collapse sidebar", bn: "সাইডবার গুটান" })}
+            title={shut ? t({ en: "Expand", bn: "খুলুন" }) : t({ en: "Collapse", bn: "গুটান" })}
             className="side-btn grid h-9 w-9 shrink-0 place-items-center rounded-lg"
           >
-            <Icon name="collapse" className={`h-5 w-5 transition-transform duration-300 ${collapsed ? "rotate-180" : ""}`} strokeWidth={2} />
+            <Icon
+              name="collapse"
+              className={`h-5 w-5 transition-transform duration-300 ${open ? "" : "rotate-180"} ${collapsed ? "lg:rotate-180" : "lg:rotate-0"}`}
+              strokeWidth={2}
+            />
           </button>
         </div>
 
-        <Link href="/" className={`${row} mt-6`} title={collapsed ? t({ en: "Back to homepage", bn: "হোমপেজে ফিরুন" }) : undefined}>
+        <Link href="/" className={`${row} mt-6`} title={shut ? t({ en: "Back to homepage", bn: "হোমপেজে ফিরুন" }) : undefined}>
           <Icon name="back" className="h-5 w-5 shrink-0" />
           <span className={label}>{t({ en: "Back to homepage", bn: "হোমপেজে ফিরুন" })}</span>
         </Link>
@@ -271,7 +305,12 @@ function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
             <div key={group.title.en} className="mt-6">
               <div className="relative mb-2 h-4 px-6">
                 <p className={`side-title text-[11px] font-semibold uppercase tracking-[0.18em] ${label}`}>{t(group.title)}</p>
-                <span aria-hidden className={`side-rule absolute left-5 right-5 top-1/2 h-px transition-opacity ${collapsed ? "opacity-100" : "opacity-0"}`} />
+                <span
+                  aria-hidden
+                  className={`side-rule absolute left-5 right-5 top-1/2 h-px transition-opacity ${open ? "opacity-0" : "opacity-100"} ${
+                    collapsed ? "lg:opacity-100" : "lg:opacity-0"
+                  }`}
+                />
               </div>
               <ul>
                 {group.keys.map((k) => {
@@ -282,14 +321,11 @@ function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
                       <Link
                         href={sideLinks[i].href}
                         aria-current={active ? "page" : undefined}
-                        title={collapsed ? t(sideLabels[k]) : undefined}
+                        title={shut ? t(sideLabels[k]) : undefined}
                         className={`${row} ${active ? "font-semibold" : ""}`}
                       >
                         <Icon name={k} className="h-5 w-5 shrink-0" strokeWidth={active ? 2.2 : 1.8} />
                         <span className={`flex-1 ${label}`}>{t(sideLabels[k])}</span>
-                        <span aria-hidden className={`side-num text-xs ${label}`}>
-                          {k === "chain" ? "★" : num(i + 1, lang)}
-                        </span>
                       </Link>
                     </li>
                   );
@@ -302,7 +338,7 @@ function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
         <button
           type="button"
           onClick={reset}
-          title={collapsed ? t({ en: "Reset demo", bn: "ডেমো আবার শুরু" }) : undefined}
+          title={shut ? t({ en: "Reset demo", bn: "ডেমো আবার শুরু" }) : undefined}
           className={`${row} mt-auto text-sm`}
         >
           <Icon name="reset" className="h-5 w-5 shrink-0" />
@@ -310,6 +346,7 @@ function Sidebar({ current }: { current: ReturnType<typeof stepFromPath> }) {
         </button>
       </div>
     </aside>
+    </div>
   );
 }
 
@@ -318,7 +355,6 @@ export function DemoShell({ children }: { children: ReactNode }) {
   const { t } = useLang();
   const key = stepFromPath(path);
   const guide = guides[key];
-  const activeTab = key === "item" ? "risk" : key;
 
   // Every screen starts at its top (the window scrolls, under a sticky header).
   useEffect(() => {
@@ -328,39 +364,18 @@ export function DemoShell({ children }: { children: ReactNode }) {
   return (
     <DemoStateProvider>
       {/*
-        Large screens (lg): a web dashboard with a sidebar; from xl a panel on
-        the right explains each screen to judges. Phones and small tablets: an
-        app-like column with its own header and bottom tab bar.
+        The same web dashboard on every screen size: a sidebar (an icon rail
+        on phones) and a header; from xl a panel on the right explains each
+        screen to judges, below xl that text sits above the screen.
       */}
-      <div className="demo-ui dots min-h-screen lg:flex">
+      <div className="demo-ui dots flex min-h-screen">
         <Sidebar current={key} />
 
-        <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-cream lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:bg-transparent">
-          {/* Phone header */}
-          <header className="sticky top-0 z-20 bg-gradient-to-br from-brand-700 to-brand-900 px-4 pb-2.5 pt-2.5 text-white lg:hidden">
-            <div className="flex items-center justify-between gap-2">
-              <Link href="/" className="flex items-center gap-2" aria-label={t(ui.overview)}>
-                <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-base font-bold">←</span>
-                {/* Under 360px only the icon, so the toggles never cover the wordmark. */}
-                <Logo className="text-base max-[359px]:[&>span]:sr-only" />
-              </Link>
-              <div className="flex shrink-0 items-center gap-2">
-                <ThemeToggle dark />
-                <LangToggle dark />
-              </div>
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
-              <span className="text-white/80">
-                {t(ui.shop)} · {t(ui.day)}
-              </span>
-              <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-xs">{t({ en: "Sample data", bn: "নমুনা ডেটা" })}</span>
-            </div>
-          </header>
-
-          {/* Desktop header */}
-          <header className="no-print sticky top-0 z-20 hidden items-center justify-between gap-6 border-b border-hairline bg-white/90 px-6 py-3 backdrop-blur lg:flex">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col bg-cream lg:bg-transparent">
+          {/* Header */}
+          <header className="no-print sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-hairline bg-white/90 px-3 py-3 backdrop-blur sm:gap-6 lg:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-lg">🥐</span>
+              <span aria-hidden className="hidden h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-lg sm:grid">🥐</span>
               <div className="min-w-0">
                 <p className="truncate font-semibold leading-tight">{t(ui.shop)}</p>
                 <p className="truncate text-[13px] text-muted">
@@ -369,10 +384,10 @@ export function DemoShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <DayTimeline current={key} />
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="hidden rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 2xl:inline">{t(ui.sample)}</span>
               <span
-                className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 2xl:hidden"
+                className="hidden rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 sm:inline 2xl:hidden"
                 title={t(ui.sample)}
               >
                 {t({ en: "Sample data", bn: "নমুনা ডেটা" })}
@@ -384,7 +399,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
 
           <div className="flex flex-1 justify-center lg:gap-6 lg:px-6 lg:py-6">
             {/* @container: screens lay out by the width of this column, not the browser window's. */}
-            <main className="@container w-full min-w-0 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 lg:max-w-3xl lg:px-0 lg:pb-6 lg:pt-0">
+            <main className="@container w-full min-w-0 px-3 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 sm:px-4 lg:max-w-3xl lg:px-0 lg:pb-6 lg:pt-0">
               <details className="mb-4 rounded-xl border border-hairline bg-white px-3 text-sm xl:hidden [&[open]]:pb-3">
                 {/* The whole row is the tap target, not just the line of text. */}
                 <summary className="-mx-3 cursor-pointer px-3 py-3 text-xs font-semibold uppercase tracking-wide text-brand-600">
@@ -419,29 +434,6 @@ export function DemoShell({ children }: { children: ReactNode }) {
             </aside>
           </div>
 
-          {/* Phone tab bar */}
-          <nav
-            aria-label="App"
-            className="no-print fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-md grid-cols-5 border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
-          >
-            {tabs.map((tab) => {
-              const active = activeTab === tab.key;
-              return (
-                <Link
-                  key={tab.key}
-                  href={tab.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs transition-colors ${
-                    active ? "bg-brand-50 font-semibold text-brand-700" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {active && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-600" />}
-                  <Icon name={tab.key} className={`h-6 w-6 ${active ? "" : "opacity-80"}`} strokeWidth={active ? 2.2 : 1.8} />
-                  {t(ui.nav[tab.key])}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
       </div>
     </DemoStateProvider>

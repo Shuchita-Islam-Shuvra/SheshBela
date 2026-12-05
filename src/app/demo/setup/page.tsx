@@ -61,7 +61,7 @@ export default function SetupPage() {
               >
                 <span
                   aria-hidden
-                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs @max-[300px]:hidden ${
                     on ? "bg-crust text-ink" : done ? "bg-brand-600 text-white" : "bg-cream text-muted"
                   }`}
                 >

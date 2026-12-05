@@ -20,7 +20,7 @@ export function ItemDetail({ id }: { id: string }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <Link href="/demo/risk/" className="text-sm text-muted hover:text-ink">
+        <Link href="/demo/risk/" className="-ml-2 rounded-lg px-2 py-2 text-sm text-muted hover:bg-white hover:text-ink">
           ← {t({ en: "Risk list", bn: "ঝুঁকির তালিকা" })}
         </Link>
         <TimeChip>{clock(15, lang)}</TimeChip>

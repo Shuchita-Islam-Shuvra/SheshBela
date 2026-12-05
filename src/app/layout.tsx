@@ -15,10 +15,35 @@ export const metadata: Metadata = {
     "SheshBela helps Bangladeshi bakeries, sweet shops and supermarket fresh sections cut perishable food waste (SDG 12.3). Round 1 static mockup for Aethermind 2026.",
   applicationName: "SheshBela",
   manifest: "/manifest.webmanifest",
+  metadataBase: new URL("https://sheshbela.vercel.app"),
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: { capable: true, title: "SheshBela", statusBarStyle: "default" },
+  // Link preview when the URL is shared on Messenger, WhatsApp, Facebook or LinkedIn.
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "SheshBela",
+    title: "SheshBela · Plan the bake. Price the leftovers. Rescue the rest.",
+    description:
+      "A phone-first, Bangla-first AI assistant that helps Bangladeshi bakeries and sweet shops cut perishable food waste (SDG 12.3). Try the 3-minute guided demo.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "SheshBela: Plan the bake. Price the leftovers. Rescue the rest." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SheshBela · Plan the bake. Price the leftovers. Rescue the rest.",
+    description: "Bangla-first AI that cuts bakery food waste in Bangladesh (SDG 12.3).",
+    images: ["/og.png"],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0f6f4c",
+  // Lets the bottom tab bar sit clear of the iPhone home indicator
+  // (see the safe-area padding in DemoShell and globals.css).
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

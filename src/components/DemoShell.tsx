@@ -9,12 +9,27 @@ import { useLang } from "@/lib/lang";
 import { DemoStateProvider, useDemo } from "./DemoState";
 import { LangToggle, Logo } from "./ui";
 
+// Line icons drawn as SVG paths so the tab bar looks the same on Android,
+// iPhone and desktop (emoji differ a lot between platforms).
+const tabIcons = {
+  // sunrise
+  plan: "M3 18h18M5.6 12.6l-1.4-1.4M12 6V4m6.4 8.6 1.4-1.4M7 18a5 5 0 0 1 10 0M3 21h18",
+  // plus in a rounded square
+  sales: "M12 8v8m-4-4h8M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+  // warning triangle
+  risk: "M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+  // moon
+  rescue: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  // bar chart
+  impact: "M4 20V10m6 10V4m6 16v-7m4 7H2",
+} as const;
+
 const tabs = [
-  { href: "/demo/", key: "plan", icon: "🌅" },
-  { href: "/demo/sales/", key: "sales", icon: "➕" },
-  { href: "/demo/risk/", key: "risk", icon: "⚠️" },
-  { href: "/demo/rescue/", key: "rescue", icon: "🌙" },
-  { href: "/demo/impact/", key: "impact", icon: "📊" },
+  { href: "/demo/", key: "plan" },
+  { href: "/demo/sales/", key: "sales" },
+  { href: "/demo/risk/", key: "risk" },
+  { href: "/demo/rescue/", key: "rescue" },
+  { href: "/demo/impact/", key: "impact" },
 ] as const;
 
 /** "Step 3 of 7 · Next: …" bar at the end of every screen. */
@@ -168,7 +183,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
               </div>
             </header>
 
-            <main className="flex-1 px-4 pb-28 pt-4 lg:min-h-0 lg:overflow-y-auto lg:pb-6">
+            <main className="flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 lg:min-h-0 lg:overflow-y-auto lg:pb-6">
               <details className="mb-4 rounded-xl border border-hairline bg-white p-3 text-sm lg:hidden">
                 <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-brand-600">
                   {t(guide.step)} · {t({ en: "what is this screen?", bn: "এই স্ক্রিন কী?" })}
@@ -185,7 +200,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
 
             <nav
               aria-label="App"
-              className="fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-md grid-cols-5 border-t border-hairline bg-white lg:static lg:w-full lg:max-w-none"
+              className="fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-md grid-cols-5 border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:w-full lg:max-w-none lg:pb-0"
             >
               {tabs.map((tab) => {
                 const active = activeTab === tab.key;
@@ -194,13 +209,23 @@ export function DemoShell({ children }: { children: ReactNode }) {
                     key={tab.key}
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${
-                      active ? "font-semibold text-brand-700" : "text-muted"
+                    className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors ${
+                      active ? "font-semibold text-brand-700" : "text-muted hover:text-ink"
                     }`}
                   >
-                    <span aria-hidden className={`text-lg ${active ? "" : "opacity-70 grayscale"}`}>
-                      {tab.icon}
-                    </span>
+                    {active && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-600" />}
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 24 24"
+                      className={`h-6 w-6 ${active ? "" : "opacity-80"}`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={active ? 2.2 : 1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d={tabIcons[tab.key]} />
+                    </svg>
                     {t(ui.nav[tab.key])}
                   </Link>
                 );

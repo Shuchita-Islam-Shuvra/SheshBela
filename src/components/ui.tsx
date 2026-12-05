@@ -34,7 +34,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`rounded-full px-2.5 py-1 transition ${
+          className={`min-h-8 rounded-full px-3 py-1.5 transition ${
             lang === l
               ? dark
                 ? "bg-white text-brand-700"

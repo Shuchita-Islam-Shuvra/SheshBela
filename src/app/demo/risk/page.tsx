@@ -30,7 +30,7 @@ export default function RiskPage() {
             type="button"
             aria-selected={i === idx}
             onClick={() => setIdx(i)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`min-h-8 rounded-full px-3 py-1.5 text-xs font-semibold ${
               i === idx ? "bg-ink text-white" : "border border-hairline bg-white text-muted"
             }`}
           >
@@ -136,14 +136,14 @@ export default function RiskPage() {
                           <button
                             type="button"
                             onClick={() => demo.setPrice(row.id, { decision: "accepted", ...d.recommended })}
-                            className="rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-700"
+                            className="min-h-8 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
                           >
                             {t(ui.accept)}
                           </button>
                           <button
                             type="button"
                             onClick={() => demo.setPrice(row.id, { decision: "ignored", ...d.recommended })}
-                            className="rounded-lg border border-hairline px-2.5 py-1 text-xs"
+                            className="min-h-8 rounded-lg border border-hairline bg-white px-3 py-1.5 text-xs hover:bg-cream"
                           >
                             {t(ui.ignore)}
                           </button>
